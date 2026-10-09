@@ -42,6 +42,26 @@ Around the token:
 | Failing endpoints | 0, all user timing constraints met |
 | Estimated Fmax | about 115 MHz (1 / (10 ns − 1.327 ns)) |
 
+**Power** (Vivado Report Power, implemented netlist, vectorless, typical process, 25 °C ambient)
+
+| Component | Power | Share |
+|---|---|---|
+| **Total on-chip** | **0.092 W** | |
+| Device static | 0.072 W | 79% |
+| Dynamic | 0.020 W | 21% |
+| &nbsp;&nbsp;Clocks | 0.008 W | 40% of dynamic |
+| &nbsp;&nbsp;Signals | 0.006 W | 29% of dynamic |
+| &nbsp;&nbsp;Logic | 0.006 W | 30% of dynamic |
+| &nbsp;&nbsp;BRAM | < 0.001 W | < 1% |
+| &nbsp;&nbsp;I/O | < 0.001 W | 0% |
+| Junction temperature | 25.5 °C (thermal margin 59.5 °C) | |
+
+Most of the power is the device's static (leakage) power. The design itself adds only 20 mW. Vivado rates this estimate's confidence as low because it uses vectorless switching activity, not simulation activity.
+
+| Power summary | Placed design on the XC7S50 |
+|---|---|
+| ![Power summary](docs/vivado/power_summary.png) | ![Implemented device view](docs/vivado/implemented_device_view.png) |
+
 **Performance**
 
 | Measurement | Result |
