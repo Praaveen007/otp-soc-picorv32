@@ -46,10 +46,27 @@ def poly(points, color="#1d1d1d", sw=2.4, end=True, dash=None):
     el.append(f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="{sw}"{d} {me}/>')
 
 
+import base64
+PH = Path(__file__).resolve().parent.parent / "docs" / "photos"
+PHOTOS = {0: "ds3231_cell.jpg", 1: "oled.jpg", 3: "switches.jpg", 4: "sevenseg.jpg", 5: "buttons.jpg"}
+_clip = [0]
+
+
+def photo(name, x, y, w, h, r=7, fit="slice"):
+    """Embed a real photo (docs/photos) clipped to a rounded rectangle."""
+    data = base64.b64encode((PH / name).read_bytes()).decode()
+    _clip[0] += 1
+    cid = f"clip{_clip[0]}"
+    el.append(f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}"/></clipPath>'
+              f'<image href="data:image/jpeg;base64,{data}" x="{x}" y="{y}" width="{w}" height="{h}" '
+              f'preserveAspectRatio="xMidYMid {fit}" clip-path="url(#{cid})"/>'
+              f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="none" stroke="#7d8a92" stroke-width="1"/>')
+
+
 # ---------------------------------------------------------------- title
 rect(14, 10, W - 28, 96, NAVY, NAVY, r=14)
 text(W / 2, 58, "Hardware OTP Token on a PicoRV32 RISC-V SoC", 44, 700, "#ffffff", family=SERIF)
-text(W / 2, 92, "Architectural block diagram  ·  Make-a-thon Theme 1  ·  Real Digital Boolean board", 22, 400, "#dbe7f5", family=SERIF)
+text(W / 2, 92, "Architectural block diagram  ·  Make-a-thon Theme 1  ·  photos: our hardware", 22, 400, "#dbe7f5", family=SERIF)
 
 # ---------------------------------------------------------------- FPGA region
 rect(28, 122, 1196, 592, "#fdf1e7", "#c9a184", 1.6, 16)
@@ -159,54 +176,24 @@ for i, (t, s, lab) in enumerate(ext):
     yc = y + eh / 2
     arrow(1210, yc, 1272, yc)
     text(1241, yc - 8, lab, 12, 600, "#1b2a33")
-    ix, iy = 1286, y + 13          # icon area 104 x 56
-    if i == 0:   # RTC module with coin cell
-        el.append(f'<rect x="{ix}" y="{iy+4}" width="100" height="50" rx="5" fill="#1f5fae"/>')
-        el.append(f'<circle cx="{ix+38}" cy="{iy+29}" r="20" fill="#cfd5db" stroke="#8b949c" stroke-width="2"/>')
-        el.append(f'<circle cx="{ix+38}" cy="{iy+29}" r="13" fill="#e9edf0"/>')
-        el.append(f'<rect x="{ix+66}" y="{iy+16}" width="24" height="24" rx="2" fill="#16181b"/>')
-    elif i == 1:  # OLED
-        el.append(f'<rect x="{ix}" y="{iy+2}" width="100" height="54" rx="5" fill="#1f5fae"/>')
-        el.append(f'<rect x="{ix+8}" y="{iy+8}" width="84" height="40" rx="2" fill="#05070a"/>')
-        for k in range(3):
-            el.append(f'<rect x="{ix+14}" y="{iy+15+k*11}" width="{60 - k*14}" height="5" fill="#7ec8ff"/>')
-    elif i == 2:  # laptop
-        el.append(f'<rect x="{ix+14}" y="{iy+4}" width="72" height="42" rx="3" fill="#2c3e50"/>')
-        el.append(f'<rect x="{ix+19}" y="{iy+9}" width="62" height="32" fill="#8fc3f1"/>')
-        el.append(f'<path d="M{ix+4} {iy+48} h92 l-6 8 h-80 z" fill="#5d6d7e"/>')
-    elif i == 3:  # DIP switches
-        el.append(f'<rect x="{ix}" y="{iy+10}" width="100" height="38" rx="3" fill="#1c1f23"/>')
-        for k in range(6):
-            el.append(f'<rect x="{ix+7+k*15.5}" y="{iy+16}" width="10" height="26" fill="#f2f2f2"/>')
-            el.append(f'<rect x="{ix+7+k*15.5}" y="{iy+16 + (0 if k % 2 else 14)}" width="10" height="12" fill="#3a3f45"/>')
-    elif i == 4:  # 7-seg
-        el.append(f'<rect x="{ix}" y="{iy+8}" width="100" height="42" rx="3" fill="#111"/>')
-        text(ix + 50, iy + 38, "8.8.8.8", 21, 700, "#ff3b2f", family="'DejaVu Sans Mono', monospace")
-    else:        # buttons
-        for k, c in enumerate(["#2c6fbf", "#2b2f33"]):
-            bx = ix + 12 + k * 50
-            el.append(f'<rect x="{bx}" y="{iy+10}" width="38" height="38" rx="4" fill="#d9dde1" stroke="#8b949c"/>')
-            el.append(f'<circle cx="{bx+19}" cy="{iy+29}" r="12" fill="{c}"/>')
+    ix, iy = 1284, y + 7           # photo area 110 x (eh - 14)
+    if i == 2:  # laptop (drawn)
+        el.append(f'<rect x="{ix+18}" y="{iy+6}" width="72" height="42" rx="3" fill="#2c3e50"/>')
+        el.append(f'<rect x="{ix+23}" y="{iy+11}" width="62" height="32" fill="#8fc3f1"/>')
+        el.append(f'<path d="M{ix+8} {iy+50} h92 l-6 8 h-80 z" fill="#5d6d7e"/>')
+    else:
+        photo(PHOTOS[i], ix, iy, 110, eh - 14)
 
 # ---------------------------------------------------------------- end-to-end
 rect(28, 732, 1106, 324, "#ffffff", NAVY, 1.8, 16)
 el.append(f'<path d="M28 748 a16 16 0 0 1 16 -16 h280 l30 0 v44 h-326 z" fill="{NAVY}"/>')
 text(46, 763, "End-to-end system", 24, 700, "#ffffff", "start", SERIF)
 
-# token board icon
+# token: real photo of the board running the firmware
 rect(48, 792, 380, 168, "#eaf5e4", "#9cc59c", 1.2, 10)
-el.append('<g transform="translate(62,812)">'
-          '<rect width="150" height="120" rx="6" fill="#1f6b3a"/>'
-          '<rect x="44" y="34" width="44" height="44" rx="3" fill="#16181b"/>'
-          '<rect x="52" y="42" width="28" height="28" fill="#2a2e33"/>'
-          '<rect x="10" y="88" width="96" height="24" rx="2" fill="#0d0d0d"/>'
-          f'<text x="58" y="107" font-family="DejaVu Sans Mono" font-size="19" font-weight="700" fill="#ff3b2f" text-anchor="middle">8.8.8.8</text>'
-          '<rect x="112" y="10" width="28" height="18" fill="#c9ced3"/>'
-          '<rect x="10" y="8" width="26" height="14" fill="#c9ced3"/>'
-          + "".join(f'<rect x="{112 + (k % 2) * 16}" y="{40 + (k // 2) * 18}" width="10" height="10" rx="5" fill="#d9dde1"/>' for k in range(6))
-          + '</g>')
-text(226, 846, "OTP token", 22, 700, "#1b2a33", "start", SERIF)
-lines(226, 870, ["Spartan-7 board", "makes the TOTP code,", "shows it after the PIN,", "raises alerts"], 14, 19, 400, "#2f4450", "start")
+photo("board.jpg", 58, 802, 206, 148, r=8)
+text(276, 840, "OTP token", 22, 700, "#1b2a33", "start", SERIF)
+lines(276, 864, ["Boolean board running", "the firmware: code on", "the 7-segment display", "after the PIN"], 13.5, 19, 400, "#2f4450", "start")
 
 arrow(436, 876, 556, 876)
 lines(496, 846, ["UART", "(USB serial)"], 15, 18, 500)
