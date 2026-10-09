@@ -28,9 +28,9 @@ Bus-level view (request/response buses, addresses, pins):
 
 ## Hardware photos
 
-| Boolean board running the token (code on the 7-segment display) | DS3231 RTC module (ZS-042) |
+| Boolean board running the token: OLED status and the code on the 7-segment display | DS3231 RTC module (ZS-042) |
 |---|---|
-| ![Boolean board](docs/photos/board.jpg) | ![DS3231](docs/photos/ds3231.jpg) ![DS3231 coin cell](docs/photos/ds3231_cell.jpg) |
+| ![Boolean board](docs/photos/board_live.jpg) | ![DS3231](docs/photos/ds3231.jpg) ![DS3231 coin cell](docs/photos/ds3231_cell.jpg) |
 | **SSD1306 0.96" OLED (I²C 0x3C)** | **Buttons BTN0 to BTN3** |
 | ![OLED](docs/photos/oled.jpg) | ![Buttons](docs/photos/buttons.jpg) |
 

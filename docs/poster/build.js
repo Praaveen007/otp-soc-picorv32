@@ -105,11 +105,11 @@ async function icon(name, color = NAVY) {
 
   // column 2
   await panel("Development board", "TbCpu", X[1], top, cw, 4.25);
-  const bw = cw - 0.3, bh = bw * 730 / 1015;
+  const bw = cw - 0.3, bh = bw * 1390 / 2270;
   box(X[1] + 0.15, top + 0.38, bw, bh, { line: { color: NAVY, width: 1 } });
-  img("board.jpg", X[1] + 0.15, top + 0.38, bw, bh);
-  T("Real Digital Boolean (XC7S50) running the token", { x: X[1] + 0.15, y: top + 0.42 + bh, w: bw, h: 0.24, fontSize: 10, color: MUTED, italic: true, align: "center" });
-  const py = top + 0.7 + bh;
+  img("board_live.jpg", X[1] + 0.15, top + 0.38, bw, bh);
+  T("Live on the board: OLED status and the 6-digit code", { x: X[1] + 0.15, y: top + 0.42 + bh, w: bw, h: 0.24, fontSize: 10, color: MUTED, italic: true, align: "center" });
+  const py = top + 0.92 + bh;
   img("ds3231_cell.jpg", X[1] + 0.2, py, 0.95, 0.95 * 528 / 652);
   T([{ text: "DS3231 RTC", options: { bold: true, color: NAVY, breakLine: true } }, { text: "I²C 0x68, UTC time", options: { color: MUTED, fontSize: 10 } }], { x: X[1] + 1.2, y: py + 0.1, w: 0.95, h: 0.6, fontSize: 10.5 });
   img("oled.jpg", X[1] + 2.15, py, 0.76, 0.76 * 520 / 515);
