@@ -15,7 +15,7 @@ Steps it does:
      Needs:  py -m pip install qrcode   (without it, type the Base32 secret into the app:
      + -> Enter a setup key, Time based). The QR is drawn on screen only, never saved to disk.
   5. Token security events (wrong PIN, key wiped, new TRNG key) are forwarded to the bank
-     website host/bank_server.py if it is running on this laptop (http://localhost:8000).
+     website website/bank_server.py if it is running on this laptop (http://localhost:8000).
 Press BTN1 (reset) on the board first: the LEDs show 0x0001 while the bootloader waits.
 Ctrl+C to quit.
 """
