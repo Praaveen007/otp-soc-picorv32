@@ -12,7 +12,7 @@ The firmware implements **RFC 6238 TOTP**: the 6-digit code on the 7-segment dis
 
 Around the token:
 - **Security alerts:** every wrong PIN shows an alert, with the time in IST, on an SSD1306 OLED (on the same I2C bus as the RTC) and on the UART. The owner sees the count at the next unlock ("was it you?").
-- **Bank website:** `host/bank_server.py` ("BIT Demo Bank") is the server side. It logs a user in with a password and the token's code, receives the token's alerts, and accepts a new key after a wipe only when the owner confirms it.
+- **Bank website:** [`website/bank_server.py`](website/) ("BIT Demo Bank") is the server side. It logs a user in with a password and the token's code, receives the token's alerts, and accepts a new key after a wipe only when the owner confirms it.
 
 **On this page:** [Block diagram](#architecture-block-diagram) · [Hardware photos](#hardware-photos) · [Results](#results-at-a-glance) · [Architecture](#architecture) · [Diagrams](#diagrams) · [Register map](#mmio-register-map) · [Build and run](#build-and-run) · [Bank website](#bank-website) · [Simulation](#simulation-results) · [Vivado screenshots](#vivado-behavioral-simulation-xsim-screenshots) · [FPGA results](#fpga-implementation-results) · [Demo](#demonstration)
 
@@ -96,7 +96,8 @@ Most of the power is the device's static (leakage) power. The design itself adds
 | `fw/` | C firmware for PicoRV32 (`main.c`, `otp.c`, `drivers.c`, `start.S`, `link.ld`, `soc.h`) |
 | `bootloader/` | UART bootloader (the mentor's, unchanged), baked into the boot ROM |
 | `board_build/` | Ready-to-use `bootloader.hex` and `otp.bin` (board build, 1 s RTC tick) |
-| `host/` | `otp_console.py`: uploads `otp.bin`, serial console (clock sync, QR enrollment), forwards the token's alerts to the bank; `bank_server.py`: the bank website; `upload.py` |
+| `host/` | `otp_console.py`: uploads `otp.bin`, serial console (clock sync, QR enrollment), forwards the token's alerts to the bank; `upload.py` |
+| `website/` | The bank website (`bank_server.py`), one-click start scripts (`start_demo.bat`, `start_bank.bat`) and its own README |
 | `constraints/` | `boolean_otp_v4.xdc`: pins, 100 MHz clock, TRNG loop properties |
 | `scripts/` | Python checkers, waveform plotting, design-space study, Vivado wave scripts (`scripts/vivado_waves/`) |
 | `docs/` | Figures (including OLED wiring), simulation logs and results, build notes |
@@ -240,7 +241,8 @@ What the OLED shows (drawn with the firmware's own 5×7 font): a wrong PIN, the 
 
 ### Bank website
 ```
-py host/bank_server.py --reset      # http://localhost:8000   login: demo / Demo@2026
+py website/bank_server.py --reset   # http://localhost:8000   login: demo / Demo@2026
+# or, on Windows, one click:  website\start_demo.bat COM24
 py host/otp_console.py COM<n> board_build/otp.bin
 ```
 - **Login:** username, password (stored as PBKDF2-SHA256) and the 6-digit code. The server recomputes HOTP(key, ⌊unix/30⌋) with a ±1 step window.
