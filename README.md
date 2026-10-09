@@ -14,9 +14,42 @@ Around the token:
 - **Security alerts:** every wrong PIN shows an alert, with the time in IST, on an SSD1306 OLED (on the same I2C bus as the RTC) and on the UART. The owner sees the count at the next unlock ("was it you?").
 - **Bank website:** `host/bank_server.py` ("BIT Demo Bank") is the server side. It logs a user in with a password and the token's code, receives the token's alerts, and accepts a new key after a wipe only when the owner confirms it.
 
-![SoC block diagram](docs/figures/A2_soc_structure_trng.png)
+## Architecture block diagram
+
+![Main architecture](docs/figures/I_architecture.png)
 
 ![End to end: token, laptop, bank website](docs/figures/H_system_flow.png)
+
+## Results at a glance
+
+**Resource utilisation** (Vivado 2023.2, XC7S50-1CSGA324C, post-implementation)
+
+| Resource | Used | Available | Utilisation |
+|---|---|---|---|
+| LUT | 2,888 | 32,600 | 8.86% |
+| Flip-flop | 2,963 | 65,200 | 4.54% |
+| Block RAM (36 Kb) | 8.5 | 75 | 11.33% |
+| LUTRAM | 56 | 9,600 | 0.58% |
+| I/O | 65 | 210 | 30.95% |
+| DSP | 0 | 120 | 0% |
+
+**Timing summary** (100 MHz system clock, 10 ns period)
+
+| Check | Result |
+|---|---|
+| Worst negative slack (setup, WNS) | **+1.327 ns** |
+| Worst hold slack (WHS) | **+0.039 ns** |
+| Failing endpoints | 0, all user timing constraints met |
+| Estimated Fmax | about 115 MHz (1 / (10 ns − 1.327 ns)) |
+
+**Performance**
+
+| Measurement | Result |
+|---|---|
+| SHA-1 block | 82 cycles in hardware vs 20,953 in software (**255×**, core only) |
+| One 6-digit code | 2,729 CPU cycles vs 43,282 optimised software (**15.9×**) and 93,451 textbook (34.2×) |
+| TRNG | 768 random bits in 64,272 cycles (0.64 ms); 440 to 462 ones per 1,024 raw bits; health tests pass |
+| Correctness | codes match Google Authenticator and the RFC 6238 / RFC 4226 test vectors |
 
 ---
 
@@ -53,6 +86,9 @@ Around the token:
 - **Wipe path:** the debounced BTN2 + BTN3 signal goes straight from the GPIO block to the vault, bypassing the CPU.
 
 ### Diagrams
+
+**Detailed connections:** every RTL block, its bus signals and the board pins.
+![SoC structure, detailed](docs/figures/A2_soc_structure_trng.png)
 
 **How a code is made:** time from the RTC, HMAC-SHA-1 in the accelerator, truncation to 6 digits.
 ![OTP generation](docs/figures/D_otp_generation.png)
@@ -248,6 +284,26 @@ Red traces are `X` (unknown). Testbench variables and registers show red until t
 
 ![HMAC and wipe with register constants](docs/vivado/sha1_mmio_hmac_wipe_registers.jpg)
 
+**TRNG (`tb_trng`)**
+
+![TRNG console: unit test passed](docs/vivado/trng_console_pass.jpg)
+
+| Whole run (about 250 µs) | End of the run, zoomed |
+|---|---|
+| ![TRNG full run](docs/vivado/trng_full_run.jpg) | ![TRNG end zoom](docs/vivado/trng_end_zoom.jpg) |
+
+- **Eight words:** `w[0:7]` fills one word at a time (`aab47e07`, `ba16fc40`, …). `ones` counts up to `0x85` = 133 ones in 256 corrected bits (ideal 128). `dup` = 0, so no two words are equal.
+- **ID register:** `v` = `54524e47` is the ID register ("TRNG" in ASCII).
+- **Health tests:** a stuck source is then forced, and both health tests (RCT and APT) flag it.
+
+**DS3231 RTC model, bit-level I2C read**
+
+| Console | Waveform |
+|---|---|
+| ![RTC test passed](docs/vivado/rtc_model_console_pass.jpg) | ![RTC I2C waveform](docs/vivado/rtc_model_i2c_wave.jpg) |
+
+The open-drain lines (`scl_drive_low`, `sda_drive_low`) read the seconds register (`0x30`, that is 30 s) and the temperature registers (`0x19`, `0x40`). `errors` stays 0.
+
 ---
 
 ## FPGA implementation results
@@ -273,7 +329,7 @@ Timing at 100 MHz: **WNS +1.327 ns**, **WHS +0.039 ns** (all constraints met).
 | One OTP code | 2,729 CPU cycles (43,282 optimised software: **15.9×**; 93,451 textbook: 34.2×) |
 | Codes | match Google Authenticator; RFC 6238 time 59 s gives 287082 |
 | TRNG | source: 8 ring oscillators; 440–462 ones per 1,024 raw bits; health OK; 768 bits in 0.64 ms |
-| Firmware size | 15,476 bytes (limit 128 KB) |
+| Firmware size | 20,500 bytes (app RAM 32 KB) |
 
 ### Design-space study
 
