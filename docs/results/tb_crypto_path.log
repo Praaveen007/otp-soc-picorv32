@@ -1,0 +1,17 @@
+VCD info: dumpfile build/tb_crypto_path.vcd opened for output.
+PASS  TRNG: health window passed, 24 words collected
+PASS  vault: KEY_LOADED and SECRET after DERIVE
+PASS  vault: all 16 KEY registers read 0
+PASS  vault: DIGEST reads 0 while it holds a midstate
+PASS  wipe: KEY_LOADED cleared in hardware
+PASS  wipe: the old key no longer produces the same HMAC
+TRNG  words: 06be4ddc c46fca96 6e89baa6 f9960c4b d112c49f b3daba76 40b0906b eab7f217 25ffd545 43b784a7 68db77b9 82557b60 e4ab771d f443b134 312690f3 db0be5f4 dd550105 1ff80eba 07a25d0b 7804523e a9d9878e 65e9687f 4a61ca7f 5ebc6436
+
+TRNG  1s in first 1,024 raw bits: 519 (ideal 512)
+TRNG  768 bits collected in 65388 cycles
+KEY   K = SHA-1(768 bits) = f30a1a5c4bf48f996d9278b67156f6139344d611   (288 cycles on the SHA-1 engine)
+VAULT DERIVE done in 273 cycles (16 key writes + 2 internal blocks)
+HMAC  HS = a9901fa044c6d9733201b382e49addb148f2f2f1   (306 cycles, 2 blocks)
+HOTP  counter 59715943 -> offset 1 -> code 508100
+ALL TESTS PASSED
+tb/tb_crypto_path.v:196: $finish called at 666355000 (1ps)

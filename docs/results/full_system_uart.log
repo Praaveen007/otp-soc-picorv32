@@ -1,0 +1,93 @@
+K
+==============================================================
+ OTP token SoC | PicoRV32 RV32I (fixed) + SHA-1/HMAC core
+ full-system simulation: CPU, bus, UART, I2C, 7-segment
+==============================================================
+[TEST] SHA-1("abc")          hw a9993e36 4706816a ba3e2571 7850c26c 9cd0d89d  PASS
+[TEST] SHA-1(448-bit, 2 blk)  hw 84983e44 1c3bd26e baae4aa1 f95129e5 e54670f1  PASS
+[TEST] SHA-1("abc")          sw a9993e36 4706816a ba3e2571 7850c26c 9cd0d89d  PASS
+[TEST] HMAC RFC 2202 case 1   hw b6173186 55057264 e28bc0b6 fb378c8e f146be00  PASS
+[TEST] HOTP RFC 4226, key "12345678901234567890" (hw):
+       counter 0  755224  PASS
+       counter 1  287082  PASS
+       counter 2  359152  PASS
+       counter 3  969429  PASS
+       counter 4  338314  PASS
+       counter 5  254676  PASS
+       counter 6  287922  PASS
+       counter 7  162583  PASS
+       counter 8  399871  PASS
+       counter 9  520489  PASS
+[TEST] software HOTP == hardware HOTP for counters 0-9  PASS
+[BENCH] cycles via rdcycle; sw and hw digests identical  PASS
+[BENCH] SHA-1 block   sw 20953  hw 894 (core 82)  speedup 23.4x  core-only 255.5x
+[BENCH] HMAC per code sw-naive 93451  sw-cached 43282  hw 2729  speedup 15.9x vs sw-cached, 34.2x vs sw-naive
+[VAULT] key -> write-only registers, midstates derived inside the core  PASS
+[VAULT] key and midstate unreadable over the bus, firmware copy erased  PASS
+[VAULT] HOTP counter 0 computed from the vault = 755224  PASS
+[TRNG] ID 54524e47, 1s in last 1024 raw bits 515 (ideal 512), health OK, source: simulation stand-in, words 12be8455 a112d863  PASS
+[RTC]  DS3231 via I2C: 2009-02-13 23:32:24 UTC  (IST 05:02:24, unix 1234567944)  temp 25.25 C
+[RTC]  clock not set: type sync (sends the PC's UTC time) or D<unix>
+[PIN] token locked: set the 4-digit PIN on SW15..SW0 and press BTN0
+[LIVE] RTC re-read every 100000 cycles; code refreshes when the 30 s window changes
+UART> 
+[PIN] switches read 1111  (SW15..SW0, PIN 1234 = SW12, SW9, SW5, SW4, SW2 up)
+[PIN] wrong PIN, 2 tries left
+UART> 
+[PIN] switches read 1234  (SW15..SW0, PIN 1234 = SW12, SW9, SW5, SW4, SW2 up)
+[PIN] correct PIN, unlocked for 90 s
+[TOTP] unix 1234567948  T=41152264  code 590587  -> 7-segment  (PIN unlock)
+UART> 
+[TOTP] unix 1234567950  T=41152265  code 240500  -> 7-segment  (RTC rollover)
+UART> T59
+[TOTP] unix 59  T=1  code 287082  -> 7-segment  (UART command)
+UART> T1111111109
+[TOTP] unix 1111111109  T=37037036  code 081804  -> 7-segment  (UART command)
+UART> T2000000000
+[TOTP] unix 2000000000  T=66666666  code 279037  -> 7-segment  (UART command)
+UART> H0
+[HOTP] counter 0  code 755224  -> 7-segment  (UART command)
+UART> R
+[RTC]  raw 00-06: 36 32 23 06 13 02 09  status 0F: OSF=0  24-hour mode
+[RTC]  DS3231 via I2C: 2009-02-13 23:32:37 UTC  (IST 05:02:37, unix 1234567957)  temp 25.25 C
+UART> D1791477877
+[RTC]  set to 2026-10-08 16:44:37 UTC
+[RTC]  DS3231 via I2C: 2026-10-08 16:44:38 UTC  (IST 22:14:38, unix 1791477878)  temp 25.25 C
+[TOTP] unix 1791477878  T=59715929  code 827418  -> 7-segment  (RTC set)
+UART> R
+[RTC]  raw 00-06: 41 44 16 05 08 10 26  status 0F: OSF=0  24-hour mode
+[RTC]  DS3231 via I2C: 2026-10-08 16:44:42 UTC  (IST 22:14:42, unix 1791477882)  temp 25.25 C
+UART> K<key hidden>
+[KEY]  new secret in the hardware vault, 19 bytes; firmware copy erased
+UART> T1234567890
+[TOTP] unix 1234567890  T=41152263  code 472128  -> 7-segment  (UART command)
+UART> N
+[TRNG] random words: 542ab7b5 e4d27125 adc8b03a 43f0fc96
+[TRNG] 1s in last 1024 raw bits 529 (ideal 512), health OK, source: simulation stand-in
+UART> G
+[TRNG] 768 random bits in 65012 cycles; 1s in last 1024 raw bits 511 (ideal 512), health OK, source: simulation stand-in
+[TRNG] new 160-bit key = SHA-1(768 random bits). Enroll it NOW, it is shown only once:
+[TRNG] secret (Base32): 6B2JXGVLKPYS7QI7AVPDBDRVHCSW6J2F
+[TRNG] otpauth://totp/PicoRV32-OTP:token?secret=6B2JXGVLKPYS7QI7AVPDBDRVHCSW6J2F&issuer=PicoRV32-OTP&algorithm=SHA1&digits=6&period=30
+[TRNG] key -> hardware vault; all firmware copies erased; it can never be shown again
+[TOTP] unix 1791477885  T=59715929  code 059658  -> 7-segment  (new TRNG key)
+UART> T1234567890
+[TOTP] unix 1234567890  T=41152263  code 698218  -> 7-segment  (UART command)
+UART> 
+[VAULT] key wiped by the BTN3+BTN2 button (hardware)
+UART> T59
+[PIN] no key in the vault: provision one with K<hex>
+UART> K<key hidden>
+[KEY]  new secret in the hardware vault, 20 bytes; firmware copy erased
+[PIN] token locked: set the PIN on SW15..SW0 and press BTN0
+UART> 
+[PIN] switches read 0000  (SW15..SW0, PIN 1234 = SW12, SW9, SW5, SW4, SW2 up)
+[PIN] wrong PIN, 2 tries left
+UART> 
+[PIN] switches read 0000  (SW15..SW0, PIN 1234 = SW12, SW9, SW5, SW4, SW2 up)
+[PIN] wrong PIN, 1 tries left
+UART> 
+[PIN] switches read 0000  (SW15..SW0, PIN 1234 = SW12, SW9, SW5, SW4, SW2 up)
+[PIN] 3 wrong PINs: key wiped from the hardware vault
+UART> Q
+[DONE] 0 failures, all self-tests passed

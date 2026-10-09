@@ -1,0 +1,48 @@
+PASS  SHA-1("abc"), hardware                                                                         a9993e364706816aba3e25717850c26c9cd0d89d
+PASS  SHA-1("abc"), software on PicoRV32                                                             a9993e364706816aba3e25717850c26c9cd0d89d
+PASS  SHA-1(448-bit, 2 blocks), hardware                                                             84983e441c3bd26ebaae4aa1f95129e5e54670f1
+PASS  HMAC-SHA-1 RFC 2202 case 1, hardware                                                           b617318655057264e28bc0b6fb378c8ef146be00
+PASS  HOTP counter 0 (RFC 4226 key)                                                                  755224
+PASS  HOTP counter 1 (RFC 4226 key)                                                                  287082
+PASS  HOTP counter 2 (RFC 4226 key)                                                                  359152
+PASS  HOTP counter 3 (RFC 4226 key)                                                                  969429
+PASS  HOTP counter 4 (RFC 4226 key)                                                                  338314
+PASS  HOTP counter 5 (RFC 4226 key)                                                                  254676
+PASS  HOTP counter 6 (RFC 4226 key)                                                                  287922
+PASS  HOTP counter 7 (RFC 4226 key)                                                                  162583
+PASS  HOTP counter 8 (RFC 4226 key)                                                                  399871
+PASS  HOTP counter 9 (RFC 4226 key)                                                                  520489
+PASS  TOTP at Unix 1234567948, PIN unlock (RFC test key)                                             590587
+PASS  TOTP at Unix 1234567950, RTC rollover (RFC test key)                                           240500
+PASS  TOTP at Unix 59, UART command (RFC test key)                                                   287082
+PASS  TOTP at Unix 1111111109, UART command (RFC test key)                                           081804
+PASS  TOTP at Unix 2000000000, UART command (RFC test key)                                           279037
+PASS  HOTP counter 0, UART command                                                                   755224
+PASS  TOTP at Unix 1791477878, RTC set (RFC test key)                                                827418
+PASS  TOTP at Unix 1234567890, UART command (new key "BIT-Sathy-Makeathon")                          472128
+PASS  TOTP at Unix 1791477885, new TRNG key (TRNG key f0749b9a...)                                   059658
+PASS  TOTP at Unix 1234567890, UART command (TRNG key f0749b9a...)                                   698218
+PASS  Code rolled over by itself at the next 30 s window                                             True
+PASS  7-segment pins showed every printed code, in order                                             ['590587', '240500', '287082', '081804', '279037', '755224', '827418', '472128', '059658', '698218']
+PASS  PIN: wrong PIN rejected, and no code anywhere before the correct PIN                           True
+PASS  PIN: display shows no digits while locked                                                      True
+PASS  Vault: key write-only, midstates hidden, firmware copy erased, HOTP from vault (3 self-tests)  3
+PASS  Vault: BTN3+BTN2 wiped the key in hardware; the next code request is refused                   True
+PASS  Vault: display shows dEAd after the wipe                                                       True
+PASS  Vault: a newly provisioned token starts locked                                                 True
+PASS  PIN: 3 wrong PINs wipe the key                                                                 True
+PASS  Vault: no key is ever echoed on the UART                                                       []
+PASS  TRNG: boot self-test (ID, health window, two different words)                                  True
+PASS  TRNG: N gives 4 different random words                                                         True
+PASS  TRNG: G prints a 160-bit key once (32 Base32 chars) and the same key in the otpauth URI        True
+PASS  TRNG: key differs from every earlier key                                                       True
+PASS  TRNG: board codes with the TRNG key match Python (= what the phone computes after scanning)    True
+PASS  TRNG: the Base32 key never appears again after enrollment                                      True
+PASS  Firmware reports 0 self-test failures                                                          True
+PASS  RTC 2009-02-13 23:32:24 UTC -> Unix time (firmware vs Python)                                  1234567944
+PASS  RTC: IST shown = UTC + 5:30                                                                    05:02:24
+PASS  D1791477877: Unix -> calendar (firmware vs Python)                                             2026-10-08 16:44:37
+PASS  D: the DS3231 reads back the time that was set (within 2 s)                                    True
+PASS  D: RTC in 24-hour mode with OSF cleared afterwards                                             ('0', '24')
+
+46/46 checks pass against Python hashlib/hmac

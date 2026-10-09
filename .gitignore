@@ -1,0 +1,23 @@
+# simulation and build outputs
+build/
+*.vvp
+*.vcd
+*.wdb
+*.jou
+*.log.bak
+# Vivado project folders (the sources live in rtl/, tb/, constraints/)
+*.cache/
+*.hw/
+*.runs/
+*.sim/
+*.ip_user_files/
+*.gen/
+.Xil/
+xsim.dir/
+vivado*.log
+vivado*.jou
+# firmware intermediates
+*.o
+*.elf
+__pycache__/
+bank_data.json

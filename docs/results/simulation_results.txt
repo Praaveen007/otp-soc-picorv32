@@ -1,0 +1,79 @@
+SIMULATION RESULTS: TRNG + HMAC-SHA-1 cryptographic path (Icarus Verilog 12, 100 MHz clock)
+===========================================================================================
+
+1) SHA-1/HMAC accelerator + key vault unit test (tb/tb_sha1_mmio.v)
+PASS  SHA-1("abc")  a9993e364706816aba3e25717850c26c9cd0d89d
+PASS  cycles per block = 82
+PASS  SHA-1(448-bit msg)  84983e441c3bd26ebaae4aa1f95129e5e54670f1
+PASS  HMAC RFC2202 #1  b617318655057264e28bc0b6fb378c8ef146be00
+PASS  vault: KEY_LOADED and SECRET set after DERIVE
+PASS  vault: DIGEST reads 0 (holds the outer midstate)
+PASS  vault: KEY registers read 0 (write-only)
+PASS  vault: DIGEST reads 0 after LOAD_I
+PASS  HMAC RFC2202 #1 (vault)  b617318655057264e28bc0b6fb378c8ef146be00
+PASS  wipe cmd: KEY_LOADED cleared
+PASS  wipe cmd: old key no longer produces the HMAC
+PASS  wipe pin: KEY_LOADED cleared
+PASS  SAVE_I replaces the midstates: KEY_LOADED cleared
+ALL TESTS PASSED
+
+2) TRNG unit test (tb/tb_trng.v) -- includes stuck-source fault injection
+PASS  ID reads 0x54524E47 (TRNG)
+PASS  disabled after reset: not READY, not EN
+      word 0 = aab47e07
+      word 1 = ba16fc40
+      word 2 = f7c60375
+      word 3 = 21269413
+      word 4 = a516c0a5
+      word 5 = 3c7d1fe7
+      word 6 = e6af03ac
+      word 7 = ed8f66d7
+PASS  8 words arrived (READY set each time)
+PASS  DATA read clears READY
+PASS  no two words equal
+      ones in 256 corrected bits = 133 (ideal 128)
+PASS  ones in 256 corrected bits within 96..160
+      ones in last 1024 raw bits = 509 (ideal 512)
+PASS  APT window: ones within 448..576, no health failure
+PASS  STATUS.RINGS = 0 in simulation (stand-in source)
+PASS  RAW mode delivers words
+PASS  stuck source -> RCT_FAIL and APT_FAIL
+PASS  CLEAR resets the fail flags
+PASS  EN = 0 stops the block
+TRNG UNIT TEST PASSED: 0 failure(s)
+
+3) Full cryptographic path (tb/tb_crypto_path.v): TRNG -> SHA-1 conditioning -> vault DERIVE -> HMAC -> HOTP -> wipe
+VCD info: dumpfile build/tb_crypto_path.vcd opened for output.
+PASS  TRNG: health window passed, 24 words collected
+PASS  vault: KEY_LOADED and SECRET after DERIVE
+PASS  vault: all 16 KEY registers read 0
+PASS  vault: DIGEST reads 0 while it holds a midstate
+PASS  wipe: KEY_LOADED cleared in hardware
+PASS  wipe: the old key no longer produces the same HMAC
+TRNG  words: 06be4ddc c46fca96 6e89baa6 f9960c4b d112c49f b3daba76 40b0906b eab7f217 25ffd545 43b784a7 68db77b9 82557b60 e4ab771d f443b134 312690f3 db0be5f4 dd550105 1ff80eba 07a25d0b 7804523e a9d9878e 65e9687f 4a61ca7f 5ebc6436
+
+TRNG  1s in first 1,024 raw bits: 519 (ideal 512)
+TRNG  768 bits collected in 65388 cycles
+KEY   K = SHA-1(768 bits) = f30a1a5c4bf48f996d9278b67156f6139344d611   (288 cycles on the SHA-1 engine)
+VAULT DERIVE done in 273 cycles (16 key writes + 2 internal blocks)
+HMAC  HS = a9901fa044c6d9733201b382e49addb148f2f2f1   (306 cycles, 2 blocks)
+HOTP  counter 59715943 -> offset 1 -> code 508100
+ALL TESTS PASSED
+
+   Independent check (scripts/check_crypto_path.py, Python hashlib/hmac)
+   PASS  conditioning: hardware SHA-1(768 bits) == hashlib: f30a1a5c4bf48f996d9278b67156f6139344d611
+   PASS  vault HMAC-SHA-1(K, T) == hmac.new: a9901fa044c6d9733201b382e49addb148f2f2f1
+   PASS  HOTP code == Python: 508100
+   info  1s in the 768 corrected bits: 397 (51.7%)
+   info  cycles: TRNG 65388, conditioning 288, DERIVE 273, HMAC 306
+   ALL CHECKS PASS
+
+4) Full system (tb/tb_otp_soc.v): real PicoRV32 + real firmware + all blocks, checked by scripts/golden_check.py
+46/46 checks pass against Python hashlib/hmac
+
+Notes
+- Cycle counts in (3) drive the bus directly from the testbench (1-cycle accesses); on the board the
+  PicoRV32 issues the same register sequence and one code takes 2,729 CPU cycles (rdcycle).
+- In simulation the TRNG's ring oscillators are replaced by a stand-in generator (a zero-delay ring
+  cannot be simulated); sampling, health tests, corrector and registers are the real RTL. Entropy
+  figures for the paper come from the board (440-462 ones per 1,024 raw bits).

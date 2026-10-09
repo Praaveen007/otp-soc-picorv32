@@ -1,0 +1,6 @@
+SHA-1 core design-space study (simulation: Icarus + real firmware; area: Yosys synth_xilinx estimate, core only)
+R  unit  golden  core/block  CPU/block  CPU/code  LUT   FF    CARRY4
+1  PASS  46/46   82          894        2729      1404  1194  58
+2  PASS  46/46   42          858        2657      1751  1194  66
+4  PASS  46/46   22          840        2621      2455  1193  82
+Fmax: run scripts/sha1_dse_vivado.tcl in Vivado (results -> build/dse_vivado/results.txt)

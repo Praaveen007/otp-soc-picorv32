@@ -1,0 +1,26 @@
+VCD info: dumpfile build/tb_trng.vcd opened for output.
+PASS  ID reads 0x54524E47 (TRNG)
+PASS  disabled after reset: not READY, not EN
+      word 0 = aab47e07
+      word 1 = ba16fc40
+      word 2 = f7c60375
+      word 3 = 21269413
+      word 4 = a516c0a5
+      word 5 = 3c7d1fe7
+      word 6 = e6af03ac
+      word 7 = ed8f66d7
+PASS  8 words arrived (READY set each time)
+PASS  DATA read clears READY
+PASS  no two words equal
+      ones in 256 corrected bits = 133 (ideal 128)
+PASS  ones in 256 corrected bits within 96..160
+      ones in last 1024 raw bits = 509 (ideal 512)
+PASS  APT window: ones within 448..576, no health failure
+PASS  STATUS.RINGS = 0 in simulation (stand-in source)
+PASS  RAW mode delivers words
+PASS  stuck source -> RCT_FAIL and APT_FAIL
+PASS  CLEAR resets the fail flags
+PASS  EN = 0 stops the block
+
+TRNG UNIT TEST PASSED: 0 failure(s)
+tb/tb_trng.v:96: $finish called at 352525000 (1ps)

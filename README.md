@@ -1,0 +1,275 @@
+# Hardware OTP Token on a PicoRV32 RISC-V SoC
+
+**Make-a-thon, Theme 1 (RISC-V SoC and embedded integration)** · Real Digital Boolean board (Xilinx Spartan-7 XC7S50-1CSGA324C)
+
+A hardware security token built as a RISC-V system-on-chip. An unmodified **PicoRV32** core runs C firmware and controls three custom RTL blocks through memory-mapped I/O:
+
+1. **SHA-1/HMAC accelerator with a write-only key vault**: one SHA-1 round per clock (82 cycles per block); the key is written once, the HMAC midstates are derived inside the hardware, and the key can never be read back.
+2. **I2C master** that reads trusted UTC time from a battery-backed **DS3231** real-time clock.
+3. **Ring-oscillator true random number generator (TRNG)** with health tests, used to generate keys on-chip.
+
+The firmware implements **RFC 6238 TOTP**: the 6-digit code on the 7-segment display matches Google Authenticator. A 4-digit PIN on the switches unlocks the code for 90 s; three wrong PINs, or BTN2 + BTN3 pressed together, wipe the key in hardware.
+
+Around the token:
+- **Security alerts:** every wrong PIN shows an alert, with the time in IST, on an SSD1306 OLED (on the same I2C bus as the RTC) and on the UART. The owner sees the count at the next unlock ("was it you?").
+- **Bank website:** `host/bank_server.py` ("BIT Demo Bank") is the server side. It logs a user in with a password and the token's code, receives the token's alerts, and accepts a new key after a wipe only when the owner confirms it.
+
+![SoC block diagram](docs/figures/A2_soc_structure_trng.png)
+
+![End to end: token, laptop, bank website](docs/figures/H_system_flow.png)
+
+---
+
+## Contents
+
+| Folder | What is in it |
+|---|---|
+| `rtl/` | The SoC: `otp_soc.v` (top: CPU, address decoder, ROM/RAM, peripherals), `otp_soc_board.v` (board pin wrapper), `picorv32.v` (unmodified YosysHQ core), `sha1_core.v`, `sha1_mmio.v`, `i2c_master.v`, `trng.v`, `uart.v`, `gpio7seg.v`. `rtl/study/` holds the unrolled SHA-1 core used only for the design-space study. |
+| `tb/` | Testbenches: one per custom block, a cryptographic-path testbench, a full-system testbench, short waveform testbenches, and a DS3231 model |
+| `fw/` | C firmware for PicoRV32 (`main.c`, `otp.c`, `drivers.c`, `start.S`, `link.ld`, `soc.h`) |
+| `bootloader/` | UART bootloader (the mentor's, unchanged), baked into the boot ROM |
+| `board_build/` | Ready-to-use `bootloader.hex` and `otp.bin` (board build, 1 s RTC tick) |
+| `host/` | `otp_console.py`: uploads `otp.bin`, serial console (clock sync, QR enrollment), forwards the token's alerts to the bank; `bank_server.py`: the bank website; `upload.py` |
+| `constraints/` | `boolean_otp_v4.xdc`: pins, 100 MHz clock, TRNG loop properties |
+| `scripts/` | Python checkers, waveform plotting, design-space study, Vivado wave scripts (`scripts/vivado_waves/`) |
+| `docs/` | Figures (including OLED wiring), simulation logs and results, build notes |
+
+---
+
+## Architecture
+
+| Address | Block | Pins | Origin |
+|---|---|---|---|
+| `0x0000_0000` | Boot ROM, 2 KB (bootloader) | – | mentor's bootloader |
+| `0x1000_0000` | App RAM, 32 KB (firmware runs here) | – | |
+| `0x2000_0000` | UART, 115,200 baud, 64-byte RX FIFO | 2 | ours, mentor's register layout |
+| `0x3000_0000` | GPIO: LEDs, switches, buttons, 8-digit 7-segment | 60 | ours |
+| `0x4000_0000` | **SHA-1/HMAC accelerator + key vault** | 0 | custom block 1 |
+| `0x5000_0000` | **I2C master** (DS3231 RTC) | 2 | custom block 2 |
+| `0x6000_0000` | **TRNG** | 0 | custom block 3 |
+
+- **Bus:** PicoRV32's native valid/ready memory interface (single master, 32-bit, one transfer at a time). Every block answers `ready` one clock after it is selected; unmapped addresses read 0, so the CPU never hangs. No AXI.
+- **Hardware / software split:** SHA-1 rounds, HMAC key derivation, key storage, wipe, entropy, I2C bit timing, UART shifting and display scanning are in RTL. Control, time conversion, message padding, truncation to 6 digits, PIN logic, the console and TRNG conditioning are in C.
+- **Wipe path:** the debounced BTN2 + BTN3 signal goes straight from the GPIO block to the vault, bypassing the CPU.
+
+### Diagrams
+
+**How a code is made:** time from the RTC, HMAC-SHA-1 in the accelerator, truncation to 6 digits.
+![OTP generation](docs/figures/D_otp_generation.png)
+
+**HMAC-SHA-1 with the key vault and the TRNG:** key derivation, midstates, conditioning of the random bits.
+![HMAC-SHA-1 and TRNG](docs/figures/F_hmac_sha1_trng.png)
+
+**Inside PicoRV32 and its datapath to the SoC:**
+![PicoRV32 inside](docs/figures/B_picorv32_inside.png)
+![PicoRV32 datapath in the SoC](docs/figures/E_picorv32_datapath_soc.png)
+
+**One bus cycle, from a C pointer write to the pins:**
+![Bus cycle to pins](docs/figures/C_bus_cycle_to_pins.png)
+
+More figures: `docs/figures/B_picorv32_inside.png` (PicoRV32 internals), `C_bus_cycle_to_pins.png` (bus cycles), `F_hmac_sha1_trng.png` (TRNG → key → HMAC → code).
+
+---
+
+## MMIO register map
+
+### SHA-1/HMAC accelerator and key vault (`0x4000_0000`)
+
+| Offset | Name | Access | Description |
+|---|---|---|---|
+| `0x00` | CTRL | W | bit0 START, bit1 INIT, bit2 SAVE_I, bit3 SAVE_O, bit4 LOAD_I, bit5 LOAD_O, bit6 DERIVE, bit7 WIPE |
+| `0x04` | STATUS | R | bit0 BUSY, bit1 DONE, bit2 KEY_LOADED, bit3 SECRET |
+| `0x08` | CYCLES | R | cycles taken by the last block (82) |
+| `0x10–0x4C` | MSG[0..15] | W | 16 message words |
+| `0x50–0x60` | DIGEST[0..4] | R | H0..H4; reads 0 while SECRET is set |
+| `0x80–0xBC` | KEY[0..15] | **W only** | key words; always read 0 |
+
+`DERIVE` hashes key ⊕ 0x36 and key ⊕ 0x5C inside the block, saves the two midstates, then clears the key words. Each code then needs two blocks: `LOAD_I` + inner block, `LOAD_O` + outer block.
+
+### TRNG (`0x6000_0000`)
+
+| Offset | Name | Access | Description |
+|---|---|---|---|
+| `0x00` | CTRL | RW | bit0 EN (rings run), bit1 RAW (bypass von Neumann), write bit2 = CLEAR |
+| `0x04` | STATUS | R | bit0 READY, bit1 RCT_FAIL, bit2 APT_FAIL, bit3 EN, bit4 WIN_VALID, bit5 RINGS (1 = real ring oscillators) |
+| `0x08` | DATA | R | 32 random bits; reading clears READY |
+| `0x0C` | ONES | R | number of 1s in the last 1,024 raw bits (ideal 512) |
+| `0x10` | ID | R | `0x54524E47` ("TRNG") |
+
+8 ring oscillators (3 to 17 stages) are sampled every 16 clocks through a 2-flip-flop synchroniser. Health tests after NIST SP 800-90B: repetition count (fail at 64 equal bits) and adaptive proportion (1s per 1,024 raw bits must be 256–768). A von Neumann corrector removes bias; the firmware conditions 768 bits with SHA-1 into a 160-bit key.
+
+### I2C master (`0x5000_0000`)
+
+| Offset | Name | Access | Description |
+|---|---|---|---|
+| `0x00` | PRESCALE | RW | SCL = 100 MHz / (4 × (PRESCALE + 1)); 61 gives about 400 kHz |
+| `0x08` | TXDATA | W | byte to send |
+| `0x0C` | RXDATA | R | last byte received |
+| `0x10` | CMD | W | bit0 START, bit1 STOP, bit2 WRITE, bit3 READ, bit4 NACK |
+| `0x14` | STATUS | R | bit0 BUSY, bit2 RX_NACK |
+
+### UART (`0x2000_0000`) and GPIO (`0x3000_0000`)
+
+| Block | Offset | Description |
+|---|---|---|
+| UART | `0x00` | write: transmit byte · read: received byte |
+| UART | `0x04` | bit0 TX_BUSY, bit1 RX_VALID, bit2 RX_OVERRUN |
+| UART | `0x08` | received byte (pops the FIFO) |
+| GPIO | `0x00` | LEDs [15:0] |
+| GPIO | `0x04` | switches [15:0] |
+| GPIO | `0x08` | buttons [3:0], debounced |
+| GPIO | `0x18` | 8 display digits, 4 bits each |
+| GPIO | `0x1C` | blank mask, 1 = digit off |
+
+---
+
+## Build and run
+
+### Hardware (Vivado 2023.2)
+1. Add `rtl/*.v` (not `rtl/study/`) as design sources, `constraints/boolean_otp_v4.xdc` as constraints, and `board_build/bootloader.hex`.
+2. In `rtl/otp_soc_board.v`, set `BOOTROM` to the full path of `bootloader.hex` on your machine (Vivado synthesis does not search the project for `$readmemh` files).
+3. Top: `otp_soc_board`. Run synthesis, implementation and bitstream (`-jobs 1` if Windows reports "Spawn failed"), then program the board over JTAG.
+
+### Firmware
+- Ready to use: `board_build/otp.bin`.
+- Rebuild (xPack RISC-V GCC 15.2.0-1): `make fw TICK_CYCLES=100000000` on Linux, or `build_fw.ps1` on Windows.
+
+### Upload and use
+```
+py -m pip install pyserial qrcode
+py host/otp_console.py COM<n> board_build/otp.bin
+```
+Press BTN1 (reset) first. After the self-tests, type `sync` to set the RTC to UTC. Set the PIN (1234: SW12, SW9, SW5, SW4, SW2 up) and press BTN0.
+
+| Command | Action |
+|---|---|
+| `T<unix>` / `H<n>` | TOTP for a Unix time / HOTP for a counter |
+| `K<hex>` | load a key into the vault |
+| `G` | new key from the TRNG, shown once (QR code window on the PC) |
+| `N` | TRNG random words and health count |
+| `Z` | after a wipe: the owner enters the PIN, then a new TRNG key is made (the wiped key never comes back) |
+| `L` | lock now |
+| `sync`, `D<unix>` | set the RTC to UTC |
+| `R` | RTC registers |
+
+### PIN and alerts
+- **Entered only on the switches.** The PIN is never typed on the PC and never printed. It is fixed in the firmware, so nobody can change it at the token, and only `SHA-1(salt‖PIN)` is kept (salt from the TRNG).
+- **Each wrong PIN costs a wait:** the try counts before the check, then there is a 5 s wait, then 10 s, and the third wrong PIN wipes the key.
+- **Every wrong PIN raises an alert** on the OLED and the UART, with the time in IST.
+- **After a wipe, `Z` needs the owner's PIN** before it makes a new key. Three more wrong PINs block the token until it is re-flashed.
+
+### OLED (optional)
+An SSD1306 0.96" I2C OLED shares SCL/SDA, 3V3 and GND with the DS3231; no RTL or XDC change is needed. Without it the alerts go to the UART only.
+
+| Through the DS3231's 4-pin end | On a breadboard |
+|---|---|
+| ![OLED wiring via the RTC](docs/figures/G_oled_wiring.png) | ![OLED wiring on a breadboard](docs/figures/G2_oled_breadboard.png) |
+
+What the OLED shows (drawn with the firmware's own 5×7 font): a wrong PIN, the owner's next unlock, a wipe.
+![OLED alert screens](docs/figures/oled_alerts_preview.png)
+
+### Bank website
+```
+py host/bank_server.py --reset      # http://localhost:8000   login: demo / Demo@2026
+py host/otp_console.py COM<n> board_build/otp.bin
+```
+- **Login:** username, password (stored as PBKDF2-SHA256) and the 6-digit code. The server recomputes HOTP(key, ⌊unix/30⌋) with a ±1 step window.
+- **One-time codes:** each code works once (replay protection), and 5 failed logins lock the account for 5 minutes.
+- **Alerts:** the console forwards the token's alerts (wrong PIN, key wiped, new key) to the account page.
+- **New key after a wipe:** it is accepted only after the owner confirms it with the password and a code from the new key.
+- **Server view:** `/monitor` shows the server time, the step T and every login attempt. The expected code itself is never shown.
+
+| Log in: password + the code on the token | Account page with the token's alerts |
+|---|---|
+| ![Login](docs/figures/bank_login.png) | ![Account](docs/figures/bank_account.png) |
+| **After a wipe: the token's codes are refused** | **Owner activates the new key** |
+| ![Wiped](docs/figures/bank_wiped.png) | ![Activate](docs/figures/bank_activate.png) |
+
+Bank server view:
+![Server view](docs/figures/bank_monitor.png)
+
+---
+
+## Simulation results
+
+Run with Icarus Verilog (`make unit`, `make sim`, `make check`) or in Vivado (see below). Logs are in `docs/results/`.
+
+| Testbench | Covers | Result |
+|---|---|---|
+| `tb_sha1_mmio` | FIPS 180 SHA-1, 82 cycles/block, RFC 2202 HMAC, vault isolation, wipe | 13/13 PASS |
+| `tb_trng` | words, READY, bias, RAW mode, stuck source caught by both health tests | 12/12 PASS |
+| `tb_i2c` + `ds3231_model` | time read, temperature read, write and read back, NACK | 4/4 PASS |
+| `tb_crypto_path` | TRNG → SHA-1 conditioning → vault DERIVE → HMAC → HOTP → wipe | 6/6 PASS; key, HMAC and code match Python |
+| `tb_otp_soc` | whole SoC: PicoRV32 running the real firmware, bootloader upload, RTC, PIN, wipe, TRNG enrollment | 46/46 checks match Python `hashlib`/`hmac` |
+| `tb_wave_vault` | one code from the RFC test key at time 59 s | code **287082** (RFC 6238 test vector) |
+
+The crypto-path testbench gives bit-identical results in Icarus Verilog and Vivado xsim.
+
+**In Vivado:** add a testbench as a simulation source, set it as top, Run Behavioral Simulation, then `source scripts/vivado_waves/wave_<name>.tcl` (`wave_vault`, `wave_trng`, `wave_health`, `wave_i2c`) and click Zoom Fit.
+
+Waveforms (generated by `scripts/plot_waves.py`):
+
+| | |
+|---|---|
+| ![TRNG](docs/figures/sim_trng_word.png) | ![Health tests](docs/figures/sim_trng_health.png) |
+| ![DERIVE](docs/figures/sim_vault_derive.png) | ![HMAC](docs/figures/sim_hmac_code.png) |
+
+In simulation the TRNG's ring oscillators are replaced by a stand-in generator, because a zero-delay ring cannot be simulated; everything else in the TRNG is the real RTL. Entropy figures below come from the board.
+
+---
+
+## FPGA implementation results
+
+Vivado 2023.2, XC7S50-1CSGA324C, with the TRNG:
+
+| Resource | Used | Available | Utilisation |
+|---|---|---|---|
+| LUT | 2,888 | 32,600 | 8.86% |
+| Flip-flop | 2,963 | 65,200 | 4.54% |
+| Block RAM | 8.5 | 75 | 11.33% |
+| LUTRAM | 56 | 9,600 | 0.58% |
+| I/O | 65 | 210 | 30.95% |
+| DSP | 0 | 120 | 0% |
+
+Timing at 100 MHz: **WNS +1.327 ns**, **WHS +0.039 ns** (all constraints met).
+
+### Measured on the board
+
+| Measurement | Result |
+|---|---|
+| One SHA-1 block | 82 core cycles (20,953 in software: 255× core only) |
+| One OTP code | 2,729 CPU cycles (43,282 optimised software: **15.9×**; 93,451 textbook: 34.2×) |
+| Codes | match Google Authenticator; RFC 6238 time 59 s gives 287082 |
+| TRNG | source: 8 ring oscillators; 440–462 ones per 1,024 raw bits; health OK; 768 bits in 0.64 ms |
+| Firmware size | 15,476 bytes (limit 128 KB) |
+
+### Design-space study
+
+`rtl/study/sha1_core_unrolled.v` runs 1, 2 or 4 SHA-1 rounds per clock. All variants pass the full-system simulation.
+
+| Rounds per clock | Core cycles per block | CPU cycles per code | LUTs (Yosys estimate, core) |
+|---|---|---|---|
+| 1 (on the board) | 82 | 2,729 | 1,404 |
+| 2 | 42 | 2,657 | 1,751 |
+| 4 | 22 | 2,621 | 2,455 |
+
+The core gets 3.7× faster but a whole code only 4% faster, for 75% more LUTs, because the core is 164 of the 2,729 cycles per code (Amdahl's law). One round per clock stays.
+
+---
+
+## Demonstration
+
+1. Program the bitstream, upload `otp.bin`: every self-test prints PASS.
+2. `sync`: the RTC takes UTC from the PC.
+3. PIN + BTN0: the code appears and matches Google Authenticator.
+4. `G`: the TRNG makes a new key; the phone scans the QR code; the codes match.
+5. Bank website: log in with the password and the code on the display; the same code is refused a second time.
+6. A wrong PIN: the OLED and the account page both show the alert with the time.
+7. Three wrong PINs: the vault is wiped and the display shows `dEAd`; the bank refuses the token's codes. BTN2 + BTN3 wipes instantly.
+8. `Z` + owner PIN: a new key and QR code; the bank accepts it only after the owner activates it with the password.
+
+## Credits
+
+- PicoRV32 by YosysHQ (Claire Xenia Wolf), ISC license, used unmodified.
+- UART bootloader and reference flow provided by the Make-a-thon mentor.
+- Team: [Team name] · Praaveen Hari G S · [Member 2] · [Member 3], Bannari Amman Institute of Technology.

@@ -1,0 +1,8 @@
+VCD info: dumpfile build/tb_i2c.vcd opened for output.
+time regs: 30 31 23 06 13 02 09
+PASS  read 2009-02-13 23:31:30 from the DS3231 model
+PASS  temperature regs 19 40 (25.25 C)
+PASS  write + read back seconds = 45
+PASS  NACK seen for absent address 0x50
+ALL TESTS PASSED
+tb/tb_i2c.v:113: $finish called at 90695000 (1ps)

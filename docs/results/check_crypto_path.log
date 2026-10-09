@@ -1,0 +1,6 @@
+PASS  conditioning: hardware SHA-1(768 bits) == hashlib: f30a1a5c4bf48f996d9278b67156f6139344d611
+PASS  vault HMAC-SHA-1(K, T) == hmac.new: a9901fa044c6d9733201b382e49addb148f2f2f1
+PASS  HOTP code == Python: 508100
+info  1s in the 768 corrected bits: 397 (51.7%)
+info  cycles: TRNG 65388, conditioning 288, DERIVE 273, HMAC 306
+ALL CHECKS PASS

@@ -1,0 +1,16 @@
+VCD info: dumpfile build/tb_sha1_mmio.vcd opened for output.
+PASS  SHA-1("abc")  a9993e364706816aba3e25717850c26c9cd0d89d
+PASS  cycles per block = 82
+PASS  SHA-1(448-bit msg)  84983e441c3bd26ebaae4aa1f95129e5e54670f1
+PASS  HMAC RFC2202 #1  b617318655057264e28bc0b6fb378c8ef146be00
+PASS  vault: KEY_LOADED and SECRET set after DERIVE
+PASS  vault: DIGEST reads 0 (holds the outer midstate)
+PASS  vault: KEY registers read 0 (write-only)
+PASS  vault: DIGEST reads 0 after LOAD_I
+PASS  HMAC RFC2202 #1 (vault)  b617318655057264e28bc0b6fb378c8ef146be00
+PASS  wipe cmd: KEY_LOADED cleared
+PASS  wipe cmd: old key no longer produces the HMAC
+PASS  wipe pin: KEY_LOADED cleared
+PASS  SAVE_I replaces the midstates: KEY_LOADED cleared
+ALL TESTS PASSED
+tb/tb_sha1_mmio.v:201: $finish called at 24715000 (1ps)
