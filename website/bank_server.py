@@ -16,8 +16,8 @@ nothing to install). It plays the role of the bank in a real two-factor login:
     activated after the owner confirms it with the password AND a code from the new key,
     so a stranger who re-enrols a stolen token gets nothing.
 
-Run:   py host\\bank_server.py                (http://localhost:8000, and the LAN address)
-       py host\\bank_server.py --reset        (forget everything, back to the demo key)
+Run:   py website\\bank_server.py                (http://localhost:8000, and the LAN address)
+       py website\\bank_server.py --reset        (forget everything, back to the demo key)
 Login: user  demo   password  Demo@2026     (change with --user / --password)
 """
 import argparse
