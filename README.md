@@ -16,7 +16,11 @@ Around the token:
 
 ## Architecture block diagram
 
-![Main architecture](docs/figures/I_architecture.png)
+![Architectural block diagram](docs/figures/architecture_block_diagram.png)
+
+Bus-level view (request/response buses, addresses, pins):
+
+![Bus-level architecture](docs/figures/I_architecture.png)
 
 ![End to end: token, laptop, bank website](docs/figures/H_system_flow.png)
 

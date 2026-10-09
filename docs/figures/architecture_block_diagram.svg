@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1070" viewBox="0 0 1600 1070"><defs><marker id="a-1d1d1d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d1d1d"/></marker><marker id="a-c0392b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker></defs><rect width="1600" height="1070" fill="#ffffff"/><rect x="14" y="10" width="1572" height="96" rx="14" fill="#123a63" stroke="#123a63" stroke-width="1.6" />
+<text x="800.0" y="58" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="44" font-weight="700" fill="#ffffff" text-anchor="middle" >Hardware OTP Token on a PicoRV32 RISC-V SoC</text>
+<text x="800.0" y="92" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="22" font-weight="400" fill="#dbe7f5" text-anchor="middle" >Architectural block diagram  ·  Make-a-thon Theme 1  ·  Real Digital Boolean board</text>
+<rect x="28" y="122" width="1196" height="592" rx="16" fill="#fdf1e7" stroke="#c9a184" stroke-width="1.6" />
+<text x="48" y="158" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="26" font-weight="700" fill="#1b2a33" text-anchor="start" >FPGA  (Xilinx Spartan-7 XC7S50-1CSGA324C)</text>
+<rect x="46" y="174" width="1160" height="452" rx="14" fill="#eef5fc" stroke="#123a63" stroke-width="2" />
+<text x="500" y="210" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="25" font-weight="700" fill="#1b2a33" text-anchor="middle" >OTP Token SoC  (otp_soc.v, 100 MHz)</text>
+<rect x="66" y="236" width="196" height="262" rx="12" fill="#cfe3f8" stroke="#2b5f93" stroke-width="2" />
+<text x="164" y="318" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="27" font-weight="700" fill="#123a63" text-anchor="middle" >PicoRV32</text>
+<text x="164" y="352" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="27" font-weight="700" fill="#123a63" text-anchor="middle" >RISC-V CPU</text>
+<text x="164" y="386" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="27" font-weight="700" fill="#123a63" text-anchor="middle" >(RV32I)</text>
+<text x="164" y="438" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#2f4450" text-anchor="middle" >unmodified YosysHQ core</text>
+<text x="164" y="457" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#2f4450" text-anchor="middle" >C firmware, rdcycle</text>
+<line x1="268" y1="316" x2="392" y2="316" stroke="#1d1d1d" stroke-width="2.4" marker-start="url(#a-1d1d1d)" marker-end="url(#a-1d1d1d)"/>
+<text x="330" y="284" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="500" fill="#24343c" text-anchor="middle" >Instruction</text>
+<text x="330" y="302" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="500" fill="#24343c" text-anchor="middle" >fetch</text>
+<line x1="268" y1="420" x2="392" y2="420" stroke="#1d1d1d" stroke-width="2.4" marker-start="url(#a-1d1d1d)" marker-end="url(#a-1d1d1d)"/>
+<text x="330" y="388" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="500" fill="#24343c" text-anchor="middle" >Data</text>
+<text x="330" y="406" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="500" fill="#24343c" text-anchor="middle" >load / store</text>
+<text x="330" y="470" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#4b5d66" text-anchor="middle" >native valid/ready</text>
+<text x="330" y="486" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#4b5d66" text-anchor="middle" >memory interface</text>
+<rect x="398" y="230" width="178" height="372" rx="12" fill="#fbe9a6" stroke="#a8862a" stroke-width="2" />
+<text x="487" y="330" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="23" font-weight="700" fill="#3a2f0c" text-anchor="middle" >System Bus</text>
+<text x="487" y="363" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="23" font-weight="700" fill="#3a2f0c" text-anchor="middle" >&amp;</text>
+<text x="487" y="396" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="23" font-weight="700" fill="#3a2f0c" text-anchor="middle" >Address</text>
+<text x="487" y="429" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="23" font-weight="700" fill="#3a2f0c" text-anchor="middle" >Decoder</text>
+<text x="487" y="462" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="23" font-weight="700" fill="#3a2f0c" text-anchor="middle" >(MMIO)</text>
+<text x="487" y="520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#4a3e14" text-anchor="middle" >addr[31:28] selects</text>
+<text x="487" y="537" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#4a3e14" text-anchor="middle" >one block; ready =</text>
+<text x="487" y="554" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#4a3e14" text-anchor="middle" >OR, rdata = mux;</text>
+<text x="487" y="571" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#4a3e14" text-anchor="middle" >unmapped reads 0</text>
+<rect x="606" y="230" width="200" height="244" rx="12" fill="#dde8f3" stroke="#5c7f9e" stroke-width="1.8" />
+<text x="706" y="262" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="22" font-weight="700" fill="#1b2a33" text-anchor="middle" >Memory</text>
+<rect x="620" y="278" width="172" height="86" rx="10" fill="#fbd9d9" stroke="#b5525b" stroke-width="1.8" />
+<text x="706" y="328" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="400" fill="#24343c" text-anchor="middle" >0x0000_0000 · 2 KB</text>
+<text x="706" y="348" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="400" fill="#24343c" text-anchor="middle" >UART bootloader</text>
+<text x="706" y="306" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="18" font-weight="700" fill="#1b2a33" text-anchor="middle" >Boot ROM</text>
+<rect x="620" y="376" width="172" height="86" rx="10" fill="#fbd9d9" stroke="#b5525b" stroke-width="1.8" />
+<text x="706" y="426" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="400" fill="#24343c" text-anchor="middle" >0x1000_0000 · 32 KB</text>
+<text x="706" y="446" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="400" fill="#24343c" text-anchor="middle" >firmware, data, stack</text>
+<text x="706" y="404" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="18" font-weight="700" fill="#1b2a33" text-anchor="middle" >App RAM</text>
+<line x1="578" y1="320" x2="618" y2="320" stroke="#1d1d1d" stroke-width="2.4" marker-start="url(#a-1d1d1d)" marker-end="url(#a-1d1d1d)"/>
+<line x1="578" y1="418" x2="618" y2="418" stroke="#1d1d1d" stroke-width="2.4" marker-start="url(#a-1d1d1d)" marker-end="url(#a-1d1d1d)"/>
+<rect x="830" y="186" width="362" height="424" rx="12" fill="#f8f3fc" stroke="#8a5fb8" stroke-width="1.6" stroke-dasharray="6 4" />
+<text x="1011" y="212" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="20" font-weight="700" fill="#1b2a33" text-anchor="middle" >Memory-mapped peripherals</text>
+<rect x="846" y="228" width="252" height="66" rx="9" fill="#ffe3c4" stroke="#d17a1c" stroke-width="2" />
+<text x="972.0" y="255" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="18" font-weight="700" fill="#1b2a33" text-anchor="middle" >SHA-1 / HMAC Accelerator</text>
+<text x="972.0" y="278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.2" font-weight="400" fill="#2f4450" text-anchor="middle" >0x4000_0000 · 1 round/clock, 82 cycles</text>
+<rect x="846" y="303" width="326" height="66" rx="9" fill="#d6f1e4" stroke="#2f9a6e" stroke-width="2" />
+<text x="1009.0" y="330" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="18" font-weight="700" fill="#1b2a33" text-anchor="middle" >I²C Master</text>
+<text x="1009.0" y="353" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13" font-weight="400" fill="#2f4450" text-anchor="middle" >0x5000_0000 · DS3231 RTC + SSD1306 OLED</text>
+<rect x="1092" y="294" width="74" height="18" rx="9" fill="#2f9a6e"/>
+<text x="1129" y="307" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle" >custom</text>
+<rect x="846" y="378" width="326" height="66" rx="9" fill="#ece0f8" stroke="#8656b7" stroke-width="2" />
+<text x="1009.0" y="405" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="18" font-weight="700" fill="#1b2a33" text-anchor="middle" >Ring-Oscillator TRNG</text>
+<text x="1009.0" y="428" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13" font-weight="400" fill="#2f4450" text-anchor="middle" >0x6000_0000 · 8 rings, RCT + APT health</text>
+<rect x="1092" y="369" width="74" height="18" rx="9" fill="#8656b7"/>
+<text x="1129" y="382" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle" >custom</text>
+<rect x="846" y="453" width="326" height="66" rx="9" fill="#ffffff" stroke="#5c6f7a" stroke-width="2" />
+<text x="1009.0" y="480" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="18" font-weight="700" fill="#1b2a33" text-anchor="middle" >UART</text>
+<text x="1009.0" y="503" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13" font-weight="400" fill="#2f4450" text-anchor="middle" >0x2000_0000 · 115200 8N1, 64-byte RX FIFO</text>
+<rect x="846" y="528" width="326" height="66" rx="9" fill="#ffffff" stroke="#5c6f7a" stroke-width="2" />
+<text x="1009.0" y="555" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="18" font-weight="700" fill="#1b2a33" text-anchor="middle" >GPIO / 7-Segment</text>
+<text x="1009.0" y="578" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13" font-weight="400" fill="#2f4450" text-anchor="middle" >0x3000_0000 · switches, buttons, LEDs, display</text>
+<rect x="1104" y="230" width="70" height="62" rx="7" fill="#ffd2a1" stroke="#d17a1c" stroke-width="1.6" />
+<text x="1139" y="248.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#5a3307" text-anchor="middle" >Key vault</text>
+<text x="1139" y="260.5" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#5a3307" text-anchor="middle" >write-only</text>
+<text x="1139" y="273.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#5a3307" text-anchor="middle" >key never</text>
+<text x="1139" y="285.5" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#5a3307" text-anchor="middle" >read back</text>
+<rect x="976" y="219" width="74" height="18" rx="9" fill="#d17a1c"/>
+<text x="1013" y="232" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle" >custom</text>
+<polyline points="818,560 818,261.0" fill="none" stroke="#1d1d1d" stroke-width="2.4" />
+<line x1="580" y1="560" x2="818" y2="560" stroke="#1d1d1d" stroke-width="2.4" marker-start="url(#a-1d1d1d)" marker-end="url(#a-1d1d1d)"/>
+<line x1="818" y1="261.0" x2="842" y2="261.0" stroke="#1d1d1d" stroke-width="2.4"  marker-end="url(#a-1d1d1d)"/>
+<line x1="818" y1="336.0" x2="842" y2="336.0" stroke="#1d1d1d" stroke-width="2.4"  marker-end="url(#a-1d1d1d)"/>
+<line x1="818" y1="411.0" x2="842" y2="411.0" stroke="#1d1d1d" stroke-width="2.4"  marker-end="url(#a-1d1d1d)"/>
+<line x1="818" y1="486.0" x2="842" y2="486.0" stroke="#1d1d1d" stroke-width="2.4"  marker-end="url(#a-1d1d1d)"/>
+<line x1="818" y1="561.0" x2="842" y2="561.0" stroke="#1d1d1d" stroke-width="2.4"  marker-end="url(#a-1d1d1d)"/>
+<circle cx="818" cy="560" r="0"/>
+<polyline points="1172,561.0 1184,561.0 1184,298 1150,298" fill="none" stroke="#c0392b" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a-c0392b)"/>
+<text x="1201" y="434.5" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#c0392b" transform="rotate(-90 1201 434.5)" text-anchor="middle">wipe_in = BTN3 + BTN2 (no CPU)</text>
+<rect x="170" y="644" width="270" height="54" rx="9" fill="#e9e1f8" stroke="#7b5cb3" stroke-width="1.8" />
+<text x="305" y="688" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="400" fill="#24343c" text-anchor="middle" >100 MHz oscillator (F14)</text>
+<text x="305" y="666" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="17" font-weight="700" fill="#1b2a33" text-anchor="middle" >Clock</text>
+<rect x="540" y="644" width="270" height="54" rx="9" fill="#fbe0e0" stroke="#b5525b" stroke-width="1.8" />
+<text x="675" y="688" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="400" fill="#24343c" text-anchor="middle" >BTN1 (resetn = ~btn[1])</text>
+<text x="675" y="666" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="17" font-weight="700" fill="#1b2a33" text-anchor="middle" >Reset</text>
+<line x1="305" y1="642" x2="305" y2="630" stroke="#1d1d1d" stroke-width="2.4"  marker-end="url(#a-1d1d1d)"/>
+<line x1="675" y1="642" x2="675" y2="630" stroke="#1d1d1d" stroke-width="2.4"  marker-end="url(#a-1d1d1d)"/>
+<rect x="1264" y="122" width="322" height="592" rx="16" fill="#f1f9ee" stroke="#5aa25a" stroke-width="1.6" stroke-dasharray="7 5" />
+<text x="1425" y="154" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="22" font-weight="700" fill="#1b2a33" text-anchor="middle" >Board &amp; external devices</text>
+<rect x="1276" y="172" width="298" height="82" rx="9" fill="#ffffff" stroke="#9cc59c" stroke-width="1.4" />
+<text x="1400" y="202" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="16.5" font-weight="700" fill="#1b2a33" text-anchor="start" >DS3231 RTC</text>
+<text x="1400" y="224" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2f4450" text-anchor="start" >battery-backed UTC</text>
+<text x="1400" y="241" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2f4450" text-anchor="start" >time, I²C 0x68</text>
+<line x1="1210" y1="213.0" x2="1272" y2="213.0" stroke="#1d1d1d" stroke-width="2.4" marker-start="url(#a-1d1d1d)" marker-end="url(#a-1d1d1d)"/>
+<text x="1241" y="205.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="600" fill="#1b2a33" text-anchor="middle" >I²C</text>
+<rect x="1286" y="189" width="100" height="50" rx="5" fill="#1f5fae"/>
+<circle cx="1324" cy="214" r="20" fill="#cfd5db" stroke="#8b949c" stroke-width="2"/>
+<circle cx="1324" cy="214" r="13" fill="#e9edf0"/>
+<rect x="1352" y="201" width="24" height="24" rx="2" fill="#16181b"/>
+<rect x="1276" y="263" width="298" height="82" rx="9" fill="#ffffff" stroke="#9cc59c" stroke-width="1.4" />
+<text x="1400" y="293" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="16.5" font-weight="700" fill="#1b2a33" text-anchor="start" >SSD1306 OLED</text>
+<text x="1400" y="315" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2f4450" text-anchor="start" >wrong-PIN alerts,</text>
+<text x="1400" y="332" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2f4450" text-anchor="start" >IST time, I²C 0x3C</text>
+<line x1="1210" y1="304.0" x2="1272" y2="304.0" stroke="#1d1d1d" stroke-width="2.4" marker-start="url(#a-1d1d1d)" marker-end="url(#a-1d1d1d)"/>
+<text x="1241" y="296.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="600" fill="#1b2a33" text-anchor="middle" >I²C</text>
+<rect x="1286" y="278" width="100" height="54" rx="5" fill="#1f5fae"/>
+<rect x="1294" y="284" width="84" height="40" rx="2" fill="#05070a"/>
+<rect x="1300" y="291" width="60" height="5" fill="#7ec8ff"/>
+<rect x="1300" y="302" width="46" height="5" fill="#7ec8ff"/>
+<rect x="1300" y="313" width="32" height="5" fill="#7ec8ff"/>
+<rect x="1276" y="354" width="298" height="82" rx="9" fill="#ffffff" stroke="#9cc59c" stroke-width="1.4" />
+<text x="1400" y="384" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="16.5" font-weight="700" fill="#1b2a33" text-anchor="start" >PC / Laptop</text>
+<text x="1400" y="406" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2f4450" text-anchor="start" >USB-UART (FT2232):</text>
+<text x="1400" y="423" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2f4450" text-anchor="start" >upload, console</text>
+<line x1="1210" y1="395.0" x2="1272" y2="395.0" stroke="#1d1d1d" stroke-width="2.4" marker-start="url(#a-1d1d1d)" marker-end="url(#a-1d1d1d)"/>
+<text x="1241" y="387.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="600" fill="#1b2a33" text-anchor="middle" >UART</text>
+<rect x="1300" y="371" width="72" height="42" rx="3" fill="#2c3e50"/>
+<rect x="1305" y="376" width="62" height="32" fill="#8fc3f1"/>
+<path d="M1290 415 h92 l-6 8 h-80 z" fill="#5d6d7e"/>
+<rect x="1276" y="445" width="298" height="82" rx="9" fill="#ffffff" stroke="#9cc59c" stroke-width="1.4" />
+<text x="1400" y="475" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="16.5" font-weight="700" fill="#1b2a33" text-anchor="start" >Switches</text>
+<text x="1400" y="497" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2f4450" text-anchor="start" >16-bit, 4-digit</text>
+<text x="1400" y="514" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2f4450" text-anchor="start" >PIN input</text>
+<line x1="1210" y1="486.0" x2="1272" y2="486.0" stroke="#1d1d1d" stroke-width="2.4" marker-start="url(#a-1d1d1d)" marker-end="url(#a-1d1d1d)"/>
+<text x="1241" y="478.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="600" fill="#1b2a33" text-anchor="middle" >GPIO in</text>
+<rect x="1286" y="468" width="100" height="38" rx="3" fill="#1c1f23"/>
+<rect x="1293.0" y="474" width="10" height="26" fill="#f2f2f2"/>
+<rect x="1293.0" y="488" width="10" height="12" fill="#3a3f45"/>
+<rect x="1308.5" y="474" width="10" height="26" fill="#f2f2f2"/>
+<rect x="1308.5" y="474" width="10" height="12" fill="#3a3f45"/>
+<rect x="1324.0" y="474" width="10" height="26" fill="#f2f2f2"/>
+<rect x="1324.0" y="488" width="10" height="12" fill="#3a3f45"/>
+<rect x="1339.5" y="474" width="10" height="26" fill="#f2f2f2"/>
+<rect x="1339.5" y="474" width="10" height="12" fill="#3a3f45"/>
+<rect x="1355.0" y="474" width="10" height="26" fill="#f2f2f2"/>
+<rect x="1355.0" y="488" width="10" height="12" fill="#3a3f45"/>
+<rect x="1370.5" y="474" width="10" height="26" fill="#f2f2f2"/>
+<rect x="1370.5" y="474" width="10" height="12" fill="#3a3f45"/>
+<rect x="1276" y="536" width="298" height="82" rx="9" fill="#ffffff" stroke="#9cc59c" stroke-width="1.4" />
+<text x="1400" y="566" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="16.5" font-weight="700" fill="#1b2a33" text-anchor="start" >7-Segment display</text>
+<text x="1400" y="588" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2f4450" text-anchor="start" >8 digits: the</text>
+<text x="1400" y="605" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2f4450" text-anchor="start" >6-digit OTP code</text>
+<line x1="1210" y1="577.0" x2="1272" y2="577.0" stroke="#1d1d1d" stroke-width="2.4" marker-start="url(#a-1d1d1d)" marker-end="url(#a-1d1d1d)"/>
+<text x="1241" y="569.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="600" fill="#1b2a33" text-anchor="middle" >GPIO out</text>
+<rect x="1286" y="557" width="100" height="42" rx="3" fill="#111"/>
+<text x="1336" y="587" font-family="'DejaVu Sans Mono', monospace" font-size="21" font-weight="700" fill="#ff3b2f" text-anchor="middle" >8.8.8.8</text>
+<rect x="1276" y="627" width="298" height="82" rx="9" fill="#ffffff" stroke="#9cc59c" stroke-width="1.4" />
+<text x="1400" y="657" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="16.5" font-weight="700" fill="#1b2a33" text-anchor="start" >Buttons</text>
+<text x="1400" y="679" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2f4450" text-anchor="start" >BTN0 submit, BTN1</text>
+<text x="1400" y="696" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2f4450" text-anchor="start" >reset, BTN2+3 wipe</text>
+<line x1="1210" y1="668.0" x2="1272" y2="668.0" stroke="#1d1d1d" stroke-width="2.4" marker-start="url(#a-1d1d1d)" marker-end="url(#a-1d1d1d)"/>
+<text x="1241" y="660.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="600" fill="#1b2a33" text-anchor="middle" >GPIO in</text>
+<rect x="1298" y="650" width="38" height="38" rx="4" fill="#d9dde1" stroke="#8b949c"/>
+<circle cx="1317" cy="669" r="12" fill="#2c6fbf"/>
+<rect x="1348" y="650" width="38" height="38" rx="4" fill="#d9dde1" stroke="#8b949c"/>
+<circle cx="1367" cy="669" r="12" fill="#2b2f33"/>
+<rect x="28" y="732" width="1106" height="324" rx="16" fill="#ffffff" stroke="#123a63" stroke-width="1.8" />
+<path d="M28 748 a16 16 0 0 1 16 -16 h280 l30 0 v44 h-326 z" fill="#123a63"/>
+<text x="46" y="763" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="start" >End-to-end system</text>
+<rect x="48" y="792" width="380" height="168" rx="10" fill="#eaf5e4" stroke="#9cc59c" stroke-width="1.2" />
+<g transform="translate(62,812)"><rect width="150" height="120" rx="6" fill="#1f6b3a"/><rect x="44" y="34" width="44" height="44" rx="3" fill="#16181b"/><rect x="52" y="42" width="28" height="28" fill="#2a2e33"/><rect x="10" y="88" width="96" height="24" rx="2" fill="#0d0d0d"/><text x="58" y="107" font-family="DejaVu Sans Mono" font-size="19" font-weight="700" fill="#ff3b2f" text-anchor="middle">8.8.8.8</text><rect x="112" y="10" width="28" height="18" fill="#c9ced3"/><rect x="10" y="8" width="26" height="14" fill="#c9ced3"/><rect x="112" y="40" width="10" height="10" rx="5" fill="#d9dde1"/><rect x="128" y="40" width="10" height="10" rx="5" fill="#d9dde1"/><rect x="112" y="58" width="10" height="10" rx="5" fill="#d9dde1"/><rect x="128" y="58" width="10" height="10" rx="5" fill="#d9dde1"/><rect x="112" y="76" width="10" height="10" rx="5" fill="#d9dde1"/><rect x="128" y="76" width="10" height="10" rx="5" fill="#d9dde1"/></g>
+<text x="226" y="846" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="22" font-weight="700" fill="#1b2a33" text-anchor="start" >OTP token</text>
+<text x="226" y="870" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="400" fill="#2f4450" text-anchor="start" >Spartan-7 board</text>
+<text x="226" y="889" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="400" fill="#2f4450" text-anchor="start" >makes the TOTP code,</text>
+<text x="226" y="908" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="400" fill="#2f4450" text-anchor="start" >shows it after the PIN,</text>
+<text x="226" y="927" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="400" fill="#2f4450" text-anchor="start" >raises alerts</text>
+<line x1="436" y1="876" x2="556" y2="876" stroke="#1d1d1d" stroke-width="2.4" marker-start="url(#a-1d1d1d)" marker-end="url(#a-1d1d1d)"/>
+<text x="496" y="846" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="500" fill="#24343c" text-anchor="middle" >UART</text>
+<text x="496" y="864" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="500" fill="#24343c" text-anchor="middle" >(USB serial)</text>
+<g transform="translate(582,800)"><rect x="16" y="0" width="140" height="88" rx="6" fill="#2c3e50"/><rect x="24" y="8" width="124" height="70" fill="#8fc3f1"/><path d="M0 92 h172 l-12 14 h-148 z" fill="#5d6d7e"/></g>
+<text x="668" y="936" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="21" font-weight="700" fill="#1b2a33" text-anchor="middle" >Host tools</text>
+<text x="668" y="960" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="400" fill="#24343c" text-anchor="middle" >otp_console.py: upload firmware,</text>
+<text x="668" y="979" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="400" fill="#24343c" text-anchor="middle" >console, clock sync, QR</text>
+<text x="668" y="998" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="400" fill="#24343c" text-anchor="middle" >enrolment, forward alerts</text>
+<line x1="784" y1="876" x2="900" y2="876" stroke="#1d1d1d" stroke-width="2.4" marker-start="url(#a-1d1d1d)" marker-end="url(#a-1d1d1d)"/>
+<text x="842" y="846" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="500" fill="#24343c" text-anchor="middle" >HTTP</text>
+<text x="842" y="864" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="500" fill="#24343c" text-anchor="middle" >(localhost:8000)</text>
+<g transform="translate(930,794)"><rect x="0" y="0" width="70" height="104" rx="6" fill="#33475b"/><rect x="10" y="14" width="50" height="6" rx="3" fill="#a9c4dd"/><rect x="10" y="38" width="50" height="6" rx="3" fill="#a9c4dd"/><rect x="10" y="62" width="50" height="6" rx="3" fill="#a9c4dd"/><rect x="10" y="86" width="50" height="6" rx="3" fill="#a9c4dd"/><circle cx="118" cy="44" r="38" fill="none" stroke="#1f5fae" stroke-width="5"/><ellipse cx="118" cy="44" rx="16" ry="38" fill="none" stroke="#1f5fae" stroke-width="4"/><line x1="80" y1="44" x2="156" y2="44" stroke="#1f5fae" stroke-width="4"/><line x1="86" y1="26" x2="150" y2="26" stroke="#1f5fae" stroke-width="3"/><line x1="86" y1="62" x2="150" y2="62" stroke="#1f5fae" stroke-width="3"/></g>
+<text x="1010" y="936" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="21" font-weight="700" fill="#1b2a33" text-anchor="middle" >Bank website</text>
+<text x="1010" y="960" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="400" fill="#24343c" text-anchor="middle" >bank_server.py: password +</text>
+<text x="1010" y="979" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="400" fill="#24343c" text-anchor="middle" >OTP login, token alerts,</text>
+<text x="1010" y="998" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="400" fill="#24343c" text-anchor="middle" >new key only after owner OK</text>
+<text x="581" y="1040" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="14.5" font-weight="600" fill="#b03a2e" text-anchor="middle" >No code is ever sent between token and bank: both compute HMAC-SHA-1(key, ⌊unix / 30⌋) and compare.</text>
+<rect x="1152" y="732" width="434" height="324" rx="16" fill="#e9f1fb" stroke="#9db7d3" stroke-width="1.6" />
+<path d="M1152 748 a16 16 0 0 1 16 -16 h402 a16 16 0 0 1 16 16 v28 h-434 z" fill="#123a63"/>
+<text x="1172" y="763" font-family="Caladea, 'Bitstream Charter', Georgia, serif" font-size="22" font-weight="700" fill="#ffffff" text-anchor="start" >Main functions</text>
+<circle cx="1176" cy="795" r="3.6" fill="#123a63"/>
+<text x="1190" y="800" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="400" fill="#1b2a33" text-anchor="start" >PIN unlock on the switches (4 digits, 90 s)</text>
+<circle cx="1176" cy="824" r="3.6" fill="#123a63"/>
+<text x="1190" y="829" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="400" fill="#1b2a33" text-anchor="start" >TOTP, RFC 6238, 6 digits, matches</text>
+<text x="1192" y="858" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="400" fill="#1b2a33" text-anchor="start" >Google Authenticator</text>
+<circle cx="1176" cy="882" r="3.6" fill="#123a63"/>
+<text x="1190" y="887" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="400" fill="#1b2a33" text-anchor="start" >SHA-1 / HMAC in hardware (15.9× per code)</text>
+<circle cx="1176" cy="911" r="3.6" fill="#123a63"/>
+<text x="1190" y="916" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="400" fill="#1b2a33" text-anchor="start" >Trusted UTC time from the DS3231</text>
+<circle cx="1176" cy="940" r="3.6" fill="#123a63"/>
+<text x="1190" y="945" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="400" fill="#1b2a33" text-anchor="start" >TRNG keys with health tests</text>
+<circle cx="1176" cy="969" r="3.6" fill="#123a63"/>
+<text x="1190" y="974" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="400" fill="#1b2a33" text-anchor="start" >Write-only key vault</text>
+<circle cx="1176" cy="998" r="3.6" fill="#123a63"/>
+<text x="1190" y="1003" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="400" fill="#1b2a33" text-anchor="start" >Alerts on OLED, UART and bank site</text>
+<circle cx="1176" cy="1027" r="3.6" fill="#123a63"/>
+<text x="1190" y="1032" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="400" fill="#1b2a33" text-anchor="start" >Key wipe: 3 wrong PINs or BTN2 + BTN3</text></svg>
