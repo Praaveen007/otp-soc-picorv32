@@ -151,40 +151,46 @@ async function icon(name, color = NAVY) {
   T("Password + OTP login · one-time codes · live token alerts · owner-confirmed new key", { x: X[2] + 0.12, y: 8.55 + kh, w: kw, h: 0.55, fontSize: 10.5, color: INK, align: "center", valign: "top" });
 
   // column 4
-  await panel("Specifications", "TbListDetails", X[3], top, cw, 3.75);
+  await panel("Specifications", "TbListDetails", X[3], top, cw, 3.3);
   const spec = [["FPGA", "Spartan-7 XC7S50-1CSGA324C"], ["CPU", "PicoRV32 RV32I @ 100 MHz"], ["Memory", "2 KB boot ROM + 32 KB RAM"],
     ["Crypto", "HMAC-SHA-1, 82 cycles/block"], ["Code", "TOTP RFC 6238, 6 digits, 30 s"], ["TRNG", "8 ring oscillators, 768-bit pool"],
-    ["Logic", "2,888 LUT (8.86%), 8.5 BRAM, 0 DSP"], ["Timing", "WNS +1.327 ns, WHS +0.039 ns"], ["Power", "0.092 W total on-chip"]];
+    ["Timing", "WNS +1.327 ns, WHS +0.039 ns"], ["Power", "0.092 W total on-chip"]];
   for (let i = 0; i < spec.length; i++) {
-    const y = top + 0.36 + i * 0.36;
+    const y = top + 0.36 + i * 0.355;
     T(spec[i][0], { x: X[3] + 0.18, y, w: 0.8, h: 0.32, fontSize: 11, bold: true, color: NAVY, valign: "middle" });
     T(spec[i][1], { x: X[3] + 0.98, y, w: cw - 1.1, h: 0.32, fontSize: 11, valign: "middle" });
-    if (i < spec.length - 1) s.addShape(pres.shapes.LINE, { x: X[3] + 0.18, y: y + 0.34, w: cw - 0.36, h: 0, line: { color: "C9D6E3", width: 0.75 } });
+    if (i < spec.length - 1) s.addShape(pres.shapes.LINE, { x: X[3] + 0.18, y: y + 0.335, w: cw - 0.36, h: 0, line: { color: "C9D6E3", width: 0.75 } });
   }
 
-  await panel("Results", "TbChartBar", X[3], 6.15, cw, 1.7);
-  const stats = [["15.9×", "faster per code"], ["255×", "SHA-1 core vs C"], ["92 mW", "on-chip power"]];
+  // FPGA utilisation: drawn bars (stay editable in Canva), values from the Vivado summary
+  await panel("FPGA utilisation", "TbChartBar", X[3], 5.7, cw, 2.32);
+  const util = [["LUT", "2,888 / 32,600", 8.86], ["LUTRAM", "56 / 9,600", 0.58], ["FF", "2,963 / 65,200", 4.54], ["BRAM", "8.5 / 75", 11.33], ["IO", "65 / 210", 30.95]];
+  const bx = X[3] + 0.84, bwid = 1.05;
+  for (let i = 0; i < util.length; i++) {
+    const y = 6.06 + i * 0.34;
+    T(util[i][0], { x: X[3] + 0.18, y, w: 0.68, h: 0.26, fontSize: 10.5, bold: true, color: NAVY, valign: "middle" });
+    s.addShape(pres.shapes.RECTANGLE, { x: bx, y: y + 0.05, w: bwid, h: 0.16, fill: { color: "DCE6F0" }, line: { color: "DCE6F0", width: 0.5 }, objectName: "track " + util[i][0] });
+    s.addShape(pres.shapes.RECTANGLE, { x: bx, y: y + 0.05, w: Math.max(0.02, bwid * util[i][2] / 100), h: 0.16, fill: { color: BLUE }, line: { color: BLUE, width: 0.5 }, objectName: "bar " + util[i][0] });
+    T([{ text: util[i][2].toFixed(2) + "%  ", options: { bold: true, color: NAVY } }, { text: util[i][1], options: { color: MUTED, fontSize: 9 } }],
+      { x: bx + bwid + 0.08, y, w: cw - (bx - X[3]) - bwid - 0.12, h: 0.26, fontSize: 10, valign: "middle" });
+  }
+  T("DSP 0 / 120  ·  bars to 100% of the XC7S50", { x: X[3] + 0.18, y: 7.74, w: cw - 0.36, h: 0.22, fontSize: 9.5, color: MUTED, italic: true, align: "center" });
+
+  await panel("Results", "TbRocket", X[3], 8.3, cw, 1.42);
+  const stats = [["15.9×", "faster per code"], ["255×", "SHA-1 core vs C"], ["82", "cycles per block"]];
   for (let i = 0; i < 3; i++) {
     const x = X[3] + 0.15 + i * ((cw - 0.3) / 3), w = (cw - 0.3) / 3;
-    T(stats[i][0], { x, y: 6.5, w, h: 0.6, fontFace: HEAD, fontSize: 26, bold: true, color: NAVY, align: "center", valign: "middle" });
-    T(stats[i][1], { x, y: 7.1, w, h: 0.3, fontSize: 10.5, color: MUTED, align: "center" });
+    T(stats[i][0], { x, y: 8.58, w, h: 0.55, fontFace: HEAD, fontSize: 25, bold: true, color: NAVY, align: "center", valign: "middle" });
+    T(stats[i][1], { x, y: 9.12, w, h: 0.26, fontSize: 10, color: MUTED, align: "center" });
   }
-  T("Matches Google Authenticator", { x: X[3] + 0.15, y: 7.45, w: cw - 0.3, h: 0.28, fontSize: 10.5, color: INK, bold: true, align: "center" });
+  T("Codes match Google Authenticator", { x: X[3] + 0.15, y: 9.4, w: cw - 0.3, h: 0.24, fontSize: 10, color: INK, bold: true, align: "center" });
 
-  await panel("Applications", "TbBuildingBank", X[3], 8.13, cw, 1.45);
-  const apps = [["TbBuildingBank", "Online banking 2FA"], ["TbFingerprint", "Enterprise / VPN login"], ["TbBuildingFactory2", "Industrial access control"], ["TbAffiliate", "IoT device authentication"]];
-  for (let i = 0; i < 4; i++) {
-    const x = X[3] + 0.18 + (i % 2) * 1.82, y = 8.5 + Math.floor(i / 2) * 0.5;
-    s.addImage({ data: await icon(apps[i][0], BLUE), x, y, w: 0.3, h: 0.3 });
-    T(apps[i][1], { x: x + 0.38, y: y - 0.04, w: 1.42, h: 0.4, fontSize: 10.5, bold: true, color: NAVY, valign: "middle" });
-  }
-
-  await panel("Team members", "TbUsers", X[3], 9.86, cw, 1.47);
+  await panel("Team members", "TbUsers", X[3], 10.0, cw, 1.33);
   T([{ text: "Praaveen Hari G S  [Reg. No.]", options: { breakLine: true } }, { text: "[Member 2]  [Reg. No.]", options: { breakLine: true } },
      { text: "[Member 3]  [Reg. No.]", options: { breakLine: true } }, { text: "Guide: [Name, Designation]", options: { bold: true, color: NAVY } }],
-    { x: X[3] + 0.18, y: 10.2, w: 2.45, h: 1.05, fontSize: 10.5, valign: "top", paraSpaceAfter: 2 });
-  img("qr.png", X[3] + 2.78, 10.18, 0.86, 0.86);
-  T("GitHub", { x: X[3] + 2.7, y: 11.05, w: 1.0, h: 0.2, fontSize: 9, bold: true, color: NAVY, align: "center" });
+    { x: X[3] + 0.18, y: 10.3, w: 2.55, h: 0.98, fontSize: 10.5, valign: "top", paraSpaceAfter: 1 });
+  img("qr.png", X[3] + 2.88, 10.27, 0.8, 0.8);
+  T("GitHub", { x: X[3] + 2.78, y: 11.08, w: 1.0, h: 0.18, fontSize: 9, bold: true, color: NAVY, align: "center" });
 
   await pres.writeFile({ fileName: path.join(DIR, "OTP_Token_A3_Poster.pptx") });
   console.log("written");

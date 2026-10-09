@@ -47,6 +47,8 @@ Bus-level view (request/response buses, addresses, pins):
 | I/O | 65 | 210 | 30.95% |
 | DSP | 0 | 120 | 0% |
 
+![Vivado utilisation summary](docs/vivado/utilization_summary.png)
+
 **Timing summary** (100 MHz system clock, 10 ns period)
 
 | Check | Result |
