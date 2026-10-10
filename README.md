@@ -1,19 +1,111 @@
-# Hardware OTP Token on a PicoRV32 RISC-V SoC
+# 🔐 RISCV_OTP — FPGA-Based One-Time Password System-on-Chip
+### Hardware-Accelerated Authentication on FPGA
 
-**Make-a-thon, Theme 1 (RISC-V SoC and embedded integration)** · Real Digital Boolean board (Xilinx Spartan-7 XC7S50-1CSGA324C)
+<p align="center">
+  <strong>Secure. Hardware-Accelerated. RISC-V Powered.</strong>
+</p>
 
-A hardware security token built as a RISC-V system-on-chip. An unmodified **PicoRV32** core runs C firmware and controls three custom RTL blocks through memory-mapped I/O:
+<p align="center">
+  <img src="https://img.shields.io/badge/Architecture-RISC--V-blue?style=for-the-badge&logo=riscv" alt="RISC-V">
+  <img src="https://img.shields.io/badge/Processor-PicoRV32-purple?style=for-the-badge" alt="PicoRV32">
+  <img src="https://img.shields.io/badge/Platform-Spartan--7-orange?style=for-the-badge" alt="Spartan-7">
+  <img src="https://img.shields.io/badge/Design-Verilog%20%7C%20Embedded%20C-green?style=for-the-badge" alt="Verilog and Embedded C">
+  <img src="https://img.shields.io/badge/Application-OTP%20Authentication-red?style=for-the-badge" alt="OTP Authentication">
+</p>
 
-1. **SHA-1/HMAC accelerator with a write-only key vault**: one SHA-1 round per clock (82 cycles per block); the key is written once, the HMAC midstates are derived inside the hardware, and the key can never be read back.
-2. **I2C master** that reads trusted UTC time from a battery-backed **DS3231** real-time clock.
-3. **Ring-oscillator true random number generator (TRNG)** with health tests, used to generate keys on-chip.
+<p align="center">
+  <em>Make-a-thon · Theme 1 — RISC-V SoC & Embedded Integration</em><br>
+  <strong>RealDigital Boolean Board · AMD/Xilinx Spartan-7 XC7S50</strong>
+</p>
 
-The firmware implements **RFC 6238 TOTP**: the 6-digit code on the 7-segment display matches Google Authenticator. A 4-digit PIN on the switches unlocks the code for 90 s; three wrong PINs, or BTN2 + BTN3 pressed together, wipe the key in hardware.
+---
 
-Around the token:
-- **Security alerts:** every wrong PIN shows an alert, with the time in IST, on an SSD1306 OLED (on the same I2C bus as the RTC) and on the UART. The owner sees the count at the next unlock ("was it you?").
-- **Bank website:** [`website/bank_server.py`](website/) ("BIT Demo Bank") is the server side. It logs a user in with a password and the token's code, receives the token's alerts, and accepts a new key after a wipe only when the owner confirms it.
+## 🚀 Bringing Hardware Security to RISC-V
 
+What if an FPGA could generate its own cryptographic key, protect it inside hardware, and produce time-based one-time passwords without exposing the secret to firmware?
+
+**RISC-V OTP Security Token** is an FPGA-based authentication system built around an unmodified **PicoRV32 RISC-V processor**, combining custom RTL accelerators, on-chip entropy generation, and hardware-oriented key protection in a compact system-on-chip.
+
+The processor runs embedded C firmware and controls custom hardware peripherals through memory-mapped I/O. A dedicated SHA-1/HMAC accelerator handles cryptographic computation, a ring-oscillator TRNG supplies key-generation entropy, and an I²C-connected DS3231 RTC provides time for six-digit TOTP generation.
+
+Beyond OTP generation, the system introduces a security-alert workflow and a demonstration banking website, connecting the FPGA token to a broader authentication scenario.
+
+### ⚡ What makes it stand out?
+
+- **Hardware cryptography:** A custom SHA-1/HMAC accelerator with a write-only key interface and internal HMAC midstate derivation.
+- **On-chip key generation:** A ring-oscillator TRNG with health tests.
+- **Protected key lifecycle:** PIN-based access control, wrong-attempt handling, and a hardware-triggered key-wipe mechanism.
+- **Real-time authentication:** Six-digit TOTP using a battery-backed DS3231 RTC.
+- **Security awareness:** Failed PIN attempts generate timestamped alerts on an SSD1306 OLED and over UART.
+- **End-to-end demonstration:** A demo bank server combines password authentication with the token's OTP and supports owner confirmation after a key wipe.
+
+> **Core idea:** Combine the flexibility of a RISC-V processor with dedicated cryptographic hardware and an observable authentication workflow.
+
+## 🏗️ At a Glance
+
+| Component | Role |
+|---|---|
+| PicoRV32 | Executes firmware and coordinates the SoC |
+| SHA-1/HMAC accelerator | Performs hardware-accelerated cryptographic computation |
+| Key vault | Restricts key readback and retains HMAC midstates internally |
+| Ring-oscillator TRNG | Supplies entropy for on-chip key generation |
+| DS3231 RTC | Provides time for TOTP generation |
+| UART | Firmware transfer and serial communication |
+| SSD1306 OLED | Displays security alerts |
+| Seven-segment display | Presents the six-digit OTP |
+| BIT Demo Bank | Demonstrates password-plus-OTP login and post-wipe key enrollment |
+
+## 🔐 From Entropy to Authentication
+
+**Generate → Protect → Compute → Authenticate → Alert**
+
+The design aims to keep key-dependent operations inside dedicated hardware while the RISC-V firmware coordinates OTP generation, user interaction, and communication with the demo bank.
+## 🏗️ System Architecture
+
+```text
+                   Host PC
+             ┌─────────────────┐
+             │ Firmware: otp.bin│
+             │ UART Console     │
+             └────────┬────────┘
+                      │ USB / UART
+                      ▼
+             ┌─────────────────┐
+             │ Mentor Bootloader│
+             └────────┬────────┘
+                      │
+                      ▼
+┌───────────────────────────────────────────────────┐
+│          RealDigital Boolean — Spartan-7           │
+│                                                   │
+│  ┌─────────────────────────────────────────────┐  │
+│  │             PicoRV32 RISC-V CPU             │  │
+│  │          Embedded C Application             │  │
+│  └──────────────────────┬──────────────────────┘  │
+│                         │ Memory-Mapped Bus        │
+│        ┌────────────────┼───────────────┐          │
+│        ▼                ▼               ▼          │
+│  ┌────────────┐  ┌─────────────┐  ┌─────────────┐  │
+│  │ SHA-1/HMAC │  │ UART / TRNG │  │ GPIO /      │  │
+│  │ Accelerator│  │             │  │ 7-Segment   │  │
+│  │ + Key Vault│  └─────────────┘  └─────────────┘  │
+│  └────────────┘                                    │
+│        │                                           │
+│        └──────────┐                                │
+│                   ▼                                │
+│             ┌────────────┐     ┌───────────────┐   │
+│             │ OTP Logic  │◄────│ I²C Master    │   │
+│             └────────────┘     └───────┬───────┘   │
+│                                        │           │
+└────────────────────────────────────────┼───────────┘
+                                         ▼
+                                  ┌─────────────┐
+                                  │ DS3231 RTC  │
+                                  └─────────────┘
+```
+
+*Conceptual architecture; consult the RTL and the v4 implementation for the exact interconnect and peripheral integration.*
+---
 **On this page:** [Block diagram](#architecture-block-diagram) · [Hardware photos](#hardware-photos) · [Results](#results-at-a-glance) · [Architecture](#architecture) · [Diagrams](#diagrams) · [Register map](#mmio-register-map) · [Build and run](#build-and-run) · [Bank website](#bank-website) · [Simulation](#simulation-results) · [Vivado screenshots](#vivado-behavioral-simulation-xsim-screenshots) · [FPGA results](#fpga-implementation-results) · [Demo](#demonstration)
 
 ## Architecture block diagram
@@ -365,6 +457,7 @@ Vivado 2023.2, XC7S50-1CSGA324C, with the TRNG:
 | DSP | 0 | 120 | 0% |
 
 Timing at 100 MHz: **WNS +1.327 ns**, **WHS +0.039 ns** (all constraints met).
+<img width="496" height="360" alt="image" src="https://github.com/user-attachments/assets/d310321a-6865-47ff-a195-e5ca93ea2684" />
 
 ### Measured on the board
 
