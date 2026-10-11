@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/Platform-Spartan--7-orange?style=for-the-badge" alt="Spartan-7">
   <img src="https://img.shields.io/badge/Design-Verilog%20%7C%20Embedded%20C-green?style=for-the-badge" alt="Verilog and Embedded C">
   <img src="https://img.shields.io/badge/Application-OTP%20Authentication-red?style=for-the-badge" alt="OTP Authentication">
+  <img src="https://img.shields.io/badge/Make--a--thon-2nd%20Place-silver?style=for-the-badge" alt="Make-a-thon 2nd place">
 </p>
 
 <p align="center">
