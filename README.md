@@ -31,7 +31,7 @@ The processor runs embedded C firmware and controls custom hardware peripherals 
 
 Beyond OTP generation, the system introduces a security-alert workflow and a demonstration banking website, connecting the FPGA token to a broader authentication scenario.
 
-### ⚡ What makes it stand out?
+### ⚡ What makes it stand out?.
 
 - **Hardware cryptography:** A custom SHA-1/HMAC accelerator with a write-only key interface and internal HMAC midstate derivation.
 - **On-chip key generation:** A ring-oscillator TRNG with health tests.
