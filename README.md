@@ -499,4 +499,4 @@ The core gets 3.7× faster but a whole code only 4% faster, for 75% more LUTs, b
 
 - PicoRV32 by YosysHQ (Claire Xenia Wolf), ISC license, used unmodified.
 - UART bootloader and reference flow provided by the Make-a-thon mentor.
-- Team: [Team name] · Praaveen Hari G S · [Member 2] · [Member 3], Bannari Amman Institute of Technology.
+- Team: [Praaveen Hari G S](https://github.com/Praaveen007) · [Indra Priyadharshani M G](https://github.com/INDRA2006MG) · Jessica, Bannari Amman Institute of Technology.
